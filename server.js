@@ -215,7 +215,7 @@ function sitemapUrls() {
     ...staticPaths.map(u => ({ loc: u, lastmod: today })),
     ...services.map(s => ({ loc: `/services/${s.slug}`, lastmod: today })),
     ...locations.map(l => ({ loc: `/services/${l.slug}`, lastmod: today })),
-    ...blogStore.getPublished().map(p => ({ loc: `/blog/${p.slug}`, lastmod: p.date })),
+    ...blogStore.getPublished().map(p => ({ loc: `/blog/${p.slug}`, lastmod: p.updated || p.date })),
     ...team.filter(m => blogStore.getPublished().some(p => p.author === m.name)).map(m => ({ loc: `/team/${blogStore.slugify(m.name)}`, lastmod: today }))
   ];
 

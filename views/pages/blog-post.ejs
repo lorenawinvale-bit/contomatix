@@ -160,7 +160,7 @@ var shareUrl = encodeURIComponent(postUrl);
     description: post.excerpt,
     image: post.image ? site.baseUrl + post.image : undefined,
     datePublished: post.date,
-    dateModified: post.date,
+    dateModified: post.updated || post.date,
     author: {
       '@type': 'Person',
       name: post.author,
