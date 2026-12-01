@@ -12,7 +12,8 @@ for (const slug of process.argv.slice(2)) {
   if (!ex(p.heroDiagram)) errs.push('heroDiagram missing/file absent');
   if (!ex(p.image)) errs.push('cover image missing/file absent');
   else if (!ex(p.image.replace(/\.png$/, '.webp'))) errs.push('cover .webp sibling missing');
-  const imgs = [...p.content.matchAll(/<img\s+src="([^"]+)"[^>]*?alt="([^"]*)"/g)];
+  // a ?v= cache-buster is allowed on a replaced image; the file checks use the path without it
+  const imgs = [...p.content.matchAll(/<img\s+src="([^"?]+)(?:\?[^"]*)?"[^>]*?alt="([^"]*)"/g)];
   const srcs = imgs.map(m => m[1]);
   if (imgs.length < 3) errs.push('only ' + imgs.length + ' in-content images (need 2 real + 1 infographic)');
   if (srcs.filter(s => s.includes('/proof/')).length < 2) errs.push('fewer than 2 real screenshots under /proof/');
