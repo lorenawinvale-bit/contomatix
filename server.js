@@ -237,6 +237,7 @@ function robotsTxt() {
   return `User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /api/
 
 Sitemap: ${site.baseUrl}/sitemap.xml`;
 }
@@ -638,7 +639,7 @@ app.get('/tools/content-brief-generator', (req, res) => {
 app.get('/tools/dofollow-link-checker', (req, res) => {
   res.render('pages/dofollow-link-checker', {
     title: "Free Dofollow Link Checker for Any Page's HTML | Contomatix",
-    description: 'Paste a page HTML to see every link marked followed, nofollow, sponsored or ugc, plus a verdict on whether the page is worth a backlink. Free.',
+    description: 'Paste a link or page HTML to see every link marked followed, nofollow, sponsored or ugc, plus a verdict on whether the page is worth a backlink.',
     pageClass: 'page-tool'
   });
 });
@@ -870,6 +871,30 @@ app.get('/contact', (req, res) => {
     error: null,
     form: {}
   });
+});
+
+// ---------- Link checker: download one public page for the visitor ----------
+// First server-side fetch on the site, so it is deliberately narrow: POST only, same-origin browsers only, per-IP limits,
+// a cap on parallel downloads, and the address rules in lib/fetchPage.js. Nothing is stored or logged by us.
+const { fetchPage, FetchError } = require('./lib/fetchPage');
+const fetchTooMany = (req, res) => res.status(429).json({ ok: false, error: 'Too many checks from your connection. Wait a few minutes, or paste the page HTML instead.' });
+const fetchBurstLimit = rateLimit({ windowMs: 60 * 1000, limit: 6, standardHeaders: true, legacyHeaders: false, handler: fetchTooMany });
+const fetchHourLimit = rateLimit({ windowMs: 60 * 60 * 1000, limit: 40, standardHeaders: true, legacyHeaders: false, handler: fetchTooMany });
+let activeFetches = 0;
+app.post('/api/fetch-page', fetchBurstLimit, fetchHourLimit, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const origin = req.get('origin');
+  if (origin) { let same = false; try { same = new URL(origin).host.replace(/^www\./, '') === String(req.get('host') || '').replace(/^www\./, ''); } catch (e) { same = false; } if (!same) return res.status(403).json({ ok: false, error: 'Not allowed from this site.' }); }
+  if (activeFetches >= 6) return res.status(503).json({ ok: false, error: 'The checker is busy. Try again in a moment, or paste the page HTML instead.' });
+  const url = req.body && typeof req.body.url === 'string' ? req.body.url : '';
+  activeFetches++;
+  try {
+    const r = await fetchPage(url);
+    res.json({ ok: true, url: r.url, status: r.status, contentType: r.contentType, xRobots: r.xRobots, html: r.html, bytes: r.bytes, truncated: r.truncated, redirects: r.redirects });
+  } catch (e) {
+    const known = e instanceof FetchError;
+    res.status(known && e.code === 'invalid_url' ? 400 : 200).json({ ok: false, code: known ? e.code : 'unreachable', error: known ? e.message + (e.code === 'invalid_url' || e.code === 'blocked' ? '' : ' Paste the page HTML below instead.') : 'The page could not be checked. Paste its HTML below instead.' });
+  } finally { activeFetches--; }
 });
 
 app.post('/contact', async (req, res) => {

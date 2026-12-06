@@ -3,7 +3,7 @@
   <div class="container page-hero-inner">
     <span class="eyebrow">Free Tool</span>
     <h1>Free Dofollow Link Checker: Find Nofollow, Sponsored and UGC Links</h1>
-    <p>Paste a page's HTML and this <strong>free dofollow link checker</strong> lists every link with its rel attribute: followed, nofollow, sponsored or ugc, internal or external. It also catches a page-level robots nofollow that changes every link. No signup, nothing leaves your browser.</p>
+    <p>Paste a link or a page's HTML and this <strong>free dofollow link checker</strong> lists every link with its rel attribute: followed, nofollow, sponsored or ugc, internal or external. It also catches a page-level robots nofollow that changes every link. No signup.</p>
   </div>
 </section>
 
@@ -12,16 +12,20 @@
     <div>
       <form class="contact-form llms-form" id="dl-form" onsubmit="return false;" aria-label="Dofollow link checker form">
         <div>
-          <label for="dl-html">Page HTML (view source, copy, paste)</label>
+          <label for="dl-page">Page address</label>
+          <div class="dl-urlrow">
+            <input type="text" id="dl-page" placeholder="https://example.com/blog/article" autocomplete="off" inputmode="url">
+            <button type="button" class="btn btn-primary" id="dl-fetch">Check page</button>
+          </div>
+          <p id="dl-fetch-note" class="dl-fetch-note" role="status" aria-live="polite">Paste a link and press Check page, or paste the page HTML below.</p>
+        </div>
+        <div>
+          <label for="dl-html">Or paste the page HTML (view source, copy, paste)</label>
           <textarea id="dl-html" style="min-height: 260px;" placeholder="&lt;a href=&quot;https://example.com/guide&quot;&gt;A guide&lt;/a&gt;&#10;&lt;a href=&quot;https://partner.com&quot; rel=&quot;sponsored&quot;&gt;Partner&lt;/a&gt;&#10;&lt;a href=&quot;https://forum.com/x&quot; rel=&quot;nofollow ugc&quot;&gt;Comment link&lt;/a&gt;"></textarea>
         </div>
         <div>
           <label for="dl-domain">Your domain (optional, to separate internal from external)</label>
           <input type="text" id="dl-domain" placeholder="example.com" autocomplete="off">
-        </div>
-        <div>
-          <label for="dl-page">Address of the page (optional, helps the verdict tell internal links from external ones)</label>
-          <input type="text" id="dl-page" placeholder="https://example.com/blog/article" autocomplete="off">
         </div>
         <div>
           <label for="dl-rivals">Competitor domains (optional, the verdict warns if the page links to them)</label>
@@ -55,8 +59,8 @@
       <h2>Check every link on a page in three steps</h2>
     </div>
     <div class="tool-steps">
-      <div class="process-step"><span class="step-num">01</span><h3>Copy the page HTML</h3><p>Open the page, view its source and copy the HTML. You can also paste just the part of the page that holds the links.</p></div>
-      <div class="process-step"><span class="step-num">02</span><h3>Paste it in</h3><p>Paste the HTML into the box. The check runs in your browser, so nothing is uploaded.</p></div>
+      <div class="process-step"><span class="step-num">01</span><h3>Paste the link</h3><p>Paste the address of the page you are checking and press Check page. If a site blocks the download, open the page, view its source and copy the HTML instead.</p></div>
+      <div class="process-step"><span class="step-num">02</span><h3>We read the page</h3><p>Our server downloads that one public page and your browser checks it. A link is not saved. HTML you paste yourself never leaves your browser.</p></div>
       <div class="process-step"><span class="step-num">03</span><h3>Read the link list</h3><p>Each link is marked followed, nofollow, sponsored or ugc, and internal or external. A page-level robots nofollow is flagged too.</p></div>
     </div>
   </div>
@@ -91,7 +95,7 @@
     <h3>Nofollow Link Checker: How Each Link Is Marked</h3>
     <p>The checker reads the rel attribute of every link in the HTML you paste. Links with nofollow, sponsored or ugc are marked as such, and a link without any of those values is shown as followed. It also checks the robots meta tag, because a page-level nofollow changes every link on the page.</p>
     <h3>Dofollow Link Checker Online: Paste the HTML, No Install</h3>
-    <p>This <strong>dofollow link checker online</strong> needs no extension and no account. Paste the page HTML and the report appears instantly, with each link's URL, anchor, rel value and whether it is internal or external.</p>
+    <p>This <strong>dofollow link checker online</strong> needs no extension and no account. Paste a link or the page HTML and the report appears in seconds, with each link's URL, anchor, rel value and whether it is internal or external.</p>
     <h3>Check Nofollow Backlinks: What This Tool Can and Cannot See</h3>
     <p>To check how a backlink to your site is marked, open the page that links to you, copy its HTML and paste it here, then find your link in the list. The tool cannot discover backlinks by itself, because it only reads the HTML you give it. Our guide on how to <a href="/blog/check-backlinks-of-website">check backlinks of a website</a> shows where to find the linking pages first.</p>
     <h3>Dofollow vs Nofollow Checker: Do the Labels Matter?</h3>
@@ -125,12 +129,20 @@
         <p>No. It cannot see traffic, domain authority or spam scores, because they are not in the HTML. It also cannot see the HTTP status of the page. Treat the verdict as a first filter, then check authority and traffic in a tool you trust.</p>
       </details>
       <details>
+        <summary>Can I paste a link instead of the HTML?<span class="faq-icon"></span></summary>
+        <p>Yes. Paste the page address at the top and press Check page. The tool downloads the page, lists its links and gives the verdict. If the site blocks the download or needs a login, open the page, view its source and paste the HTML into the box instead.</p>
+      </details>
+      <details>
+        <summary>Why does the checker say it could not read my page?<span class="faq-icon"></span></summary>
+        <p>Some sites refuse automated visits or show a different page to them, and pages that build their links with JavaScript only show those links after they load in a browser. In both cases open the page in your browser, copy the HTML from the element inspector or the page source and paste it into the HTML box.</p>
+      </details>
+      <details>
         <summary>Does this tool store or send my data anywhere?<span class="faq-icon"></span></summary>
-        <p>No. The HTML is parsed in your browser with JavaScript. Nothing is uploaded, logged or stored on any server, including ours.</p>
+        <p>It depends on how you use it. If you paste HTML, it is parsed in your browser and nothing is uploaded. If you paste a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider's technical logs.</p>
       </details>
       <details>
         <summary>Can I use this as a free nofollow links checker?<span class="faq-icon"></span></summary>
-        <p>Yes. It lists every link on the page you paste with its rel value, so nofollow, sponsored and ugc links are easy to pick out. It is free and runs in your browser.</p>
+        <p>Yes. It lists every link on the page you paste with its rel value, so nofollow, sponsored and ugc links are easy to pick out. It is free, with no signup.</p>
       </details>
       <details>
         <summary>How do I check if a backlink is dofollow or nofollow?<span class="faq-icon"></span></summary>
@@ -166,7 +178,7 @@
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Any (browser-based)',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    description: 'Paste a page HTML to list every link with its rel attribute and get a short verdict on whether the page is worth a backlink. Free, no signup.',
+    description: 'Paste a link or a page HTML to list every link with its rel attribute and get a short verdict on whether the page is worth a backlink. Free, no signup.',
     provider: { '@id': site.baseUrl + '/#organization' }
   }) %>
 </script>
@@ -194,8 +206,10 @@
       { '@type': 'Question', name: 'What is the difference between sponsored, ugc and nofollow?', acceptedAnswer: { '@type': 'Answer', text: 'Sponsored is for paid or compensated links, ugc is for user-generated content such as comments and forum posts, and nofollow is the general hint when neither applies. Google treats all three as hints.' } },
       { '@type': 'Question', name: 'How does the checker decide whether a page is worth a backlink?', acceptedAnswer: { '@type': 'Answer', text: "The verdict reads what the pasted HTML shows: whether a noindex or page-level nofollow rule is present, what the canonical tag says, when the page was published or updated, how many links the article sends to other sites and how many of them are followed. It marks a page \"Skip it\" when a hard problem shows up, \"Check by hand\" when something needs a look and \"Looks fine\" when none of its checks fire." } },
       { '@type': 'Question', name: 'Does the verdict check traffic or domain authority?', acceptedAnswer: { '@type': 'Answer', text: "No. It cannot see traffic, domain authority or spam scores, because they are not in the HTML. It also cannot see the HTTP status of the page. Treat the verdict as a first filter, then check authority and traffic in a tool you trust." } },
-      { '@type': 'Question', name: 'Does this tool store or send my data anywhere?', acceptedAnswer: { '@type': 'Answer', text: 'No. The HTML is parsed in your browser with JavaScript. Nothing is uploaded, logged or stored on any server, including ours.' } },
-      { '@type': 'Question', name: 'Can I use this as a free nofollow links checker?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. It lists every link on the page you paste with its rel value, so nofollow, sponsored and ugc links are easy to pick out. It is free and runs in your browser.' } },
+      { '@type': 'Question', name: 'Can I paste a link instead of the HTML?', acceptedAnswer: { '@type': 'Answer', text: "Yes. Paste the page address at the top and press Check page. The tool downloads the page, lists its links and gives the verdict. If the site blocks the download or needs a login, open the page, view its source and paste the HTML into the box instead." } },
+      { '@type': 'Question', name: 'Why does the checker say it could not read my page?', acceptedAnswer: { '@type': 'Answer', text: "Some sites refuse automated visits or show a different page to them, and pages that build their links with JavaScript only show those links after they load in a browser. In both cases open the page in your browser, copy the HTML from the element inspector or the page source and paste it into the HTML box." } },
+      { '@type': 'Question', name: 'Does this tool store or send my data anywhere?', acceptedAnswer: { '@type': 'Answer', text: "It depends on how you use it. If you paste HTML, it is parsed in your browser and nothing is uploaded. If you paste a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider's technical logs." } },
+      { '@type': 'Question', name: 'Can I use this as a free nofollow links checker?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. It lists every link on the page you paste with its rel value, so nofollow, sponsored and ugc links are easy to pick out. It is free, with no signup.' } },
       { '@type': 'Question', name: 'How do I check if a backlink is dofollow or nofollow?', acceptedAnswer: { '@type': 'Answer', text: 'Open the page that links to you, copy its HTML and paste it into this tool. Find your link in the list: if it shows nofollow, sponsored or ugc it is marked that way, and otherwise it is followed.' } }
     ]
   }) %>
@@ -205,6 +219,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var text = '';
+  var lastFetch = null;
 
   function hostOf(h) { return String(h || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[\/?#].*$/, ''); }
 
@@ -252,7 +267,8 @@
     var words = clean(Array.from(idx.map.keys()).map(function (n) { return n.nodeValue; }).join(' ')).split(' ').filter(Boolean).length;
     var ld = jsonLdDates(doc), pub = toDate(ld.published || metaContent(doc, 'article:published_time') || metaContent(doc, 'datePublished') || (doc.querySelector('time[datetime]') || { getAttribute: function () { return null; } }).getAttribute('datetime'));
     var mod = toDate(ld.modified || metaContent(doc, 'article:modified_time') || metaContent(doc, 'dateModified')), latest = mod || pub, ageDays = latest ? Math.floor((Date.now() - latest.getTime()) / 86400000) : null;
-    var noindex = /noindex|none/.test(robots), pageNofollow = /nofollow|none/.test(robots);
+    var xr = String(o.xrobots || '').toLowerCase(), noindexHeader = /noindex|none/.test(xr);
+    var noindex = /noindex|none/.test(robots) || noindexHeader, pageNofollow = /nofollow|none/.test(robots) || /nofollow|none/.test(xr);
     var canonicalState = 'none'; if (canonical) { canonicalState = !pageUrl || !normUrl(pageUrl) || !normUrl(canonical) ? 'unknown' : (normUrl(canonical) === normUrl(pageUrl) ? 'self' : 'other'); }
     var links = [];
     main.querySelectorAll('a[href]').forEach(function (a) {
@@ -269,7 +285,8 @@
     var per1000 = words ? Math.round(10 * followedLinks.length * 1000 / words) / 10 : 0;
     var mine = links.filter(function (l) { return l.mine; }), rivals = links.filter(function (l) { return l.rival; });
     var stop = [], check = [], good = [];
-    if (noindex) stop.push('The page asks search engines not to index it (noindex).'); else good.push('No noindex rule in the HTML.');
+    if (noindex) stop.push(noindexHeader ? 'The X-Robots-Tag header says noindex.' : 'The page asks search engines not to index it (noindex).'); else good.push(o.status ? 'No noindex rule in the HTML or the headers.' : 'No noindex rule in the HTML.');
+    if (o.status && o.status !== 200) stop.push('The page returned HTTP ' + o.status + ' instead of 200.'); else if (o.status === 200) good.push('The page loads normally (HTTP 200).');
     if (canonicalState === 'other') stop.push('The canonical tag points to a different address.'); else if (canonicalState === 'self') good.push('The canonical tag points to this page.'); else if (canonicalState === 'none') check.push('No canonical tag found.'); else check.push('A canonical tag is present; add the page address above to compare it.');
     if (pageNofollow) stop.push('A page-level robots rule makes every link on the page nofollow.');
     if (nDomains >= 8 && per1000 >= 4 && share >= 0.3) stop.push('Many followed links to other businesses (' + nDomains + ' sites, ' + per1000 + ' per 1,000 words): the page may sell link placements.');
@@ -336,14 +353,42 @@
       L.push('         anchor: ' + r.label);
     });
     var verdictText = '';
-    try { verdictText = renderVerdict(verdictFor(doc, { page: ($('dl-page').value || '').trim(), mine: domainList($('dl-domain').value), rivals: domainList($('dl-rivals').value) })); } catch (e) { $('dl-verdict').hidden = true; }
+    try { verdictText = renderVerdict(verdictFor(doc, { page: ($('dl-page').value || '').trim(), mine: domainList($('dl-domain').value), rivals: domainList($('dl-rivals').value), status: lastFetch && lastFetch.status, xrobots: lastFetch && lastFetch.xrobots })); } catch (e) { $('dl-verdict').hidden = true; }
     var report = L.join('\n');
     text = (verdictText ? verdictText + '\n\n' : '') + report; // the copied report starts with the verdict; the box above already shows it
     out.textContent = report;
     status.textContent = counts.followed + ' followed · ' + (total - counts.followed) + ' not followed';
   }
 
-  ['dl-html', 'dl-domain', 'dl-page', 'dl-rivals'].forEach(function (id) { $(id).addEventListener('input', run); });
+  var fetching = false, programmatic = false;
+  function note(msg, kind) { var n = $('dl-fetch-note'); n.textContent = msg; n.className = 'dl-fetch-note' + (kind ? ' dl-fn-' + kind : ''); }
+  function checkLink() {
+    var addr = ($('dl-page').value || '').trim(), btn = $('dl-fetch');
+    if (!addr) { note('Enter a web address first, or paste the page HTML below.', 'err'); return; }
+    if (fetching) return;
+    fetching = true; btn.disabled = true; btn.textContent = 'Checking...'; note('Downloading the page...', '');
+    fetch('/api/fetch-page', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: addr }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) { lastFetch = null; note((j && j.error) || 'The page could not be checked. Paste its HTML below instead.', 'err'); return; }
+        if (j.status >= 400 || !j.html) {
+          lastFetch = null;
+          note(j.status === 404 || j.status === 410 ? 'That page was not found (HTTP ' + j.status + '). Check the address.' : (j.status === 401 || j.status === 403 || j.status === 429 ? 'The site answered HTTP ' + j.status + ' and may refuse automated visits. Open the page, view its source and paste the HTML below.' : 'The site answered HTTP ' + j.status + '. Try again later, or paste the page HTML below.'), 'err');
+          return;
+        }
+        programmatic = true;
+        $('dl-page').value = j.url; $('dl-html').value = j.html;
+        lastFetch = { status: j.status, xrobots: j.xRobots || '' };
+        run(); programmatic = false;
+        note('Checked ' + j.url + ' (HTTP ' + j.status + ', ' + Math.max(1, Math.round(j.bytes / 1024)) + ' KB' + (j.truncated ? ', first 2.5 MB only' : '') + (j.redirects && j.redirects.length ? ', redirected' : '') + '). The page was not saved.', 'ok');
+      })
+      .catch(function () { lastFetch = null; note('Could not reach the checker. Paste the page HTML below instead.', 'err'); })
+      .then(function () { fetching = false; programmatic = false; btn.disabled = false; btn.textContent = 'Check page'; });
+  }
+  ['dl-domain', 'dl-page', 'dl-rivals'].forEach(function (id) { $(id).addEventListener('input', run); });
+  $('dl-html').addEventListener('input', function () { if (!programmatic) lastFetch = null; run(); });
+  $('dl-fetch').addEventListener('click', checkLink);
+  $('dl-page').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); checkLink(); } });
   $('dl-only').addEventListener('change', run);
   $('dl-copy').addEventListener('click', function () {
     if (!text) return;

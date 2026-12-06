@@ -154,3 +154,11 @@
 .dl-v-ok{border-color:#0EA5A0;background:#E6F6F4}.dl-v-ok .dl-v-title{color:#0B807C}
 .dl-v-check{border-color:#F5A623;background:#FEF3DC}.dl-v-check .dl-v-title{color:#93600A}
 .dl-v-skip{border-color:#C6393E;background:#FDECEC}.dl-v-skip .dl-v-title{color:#C6393E}
+
+/* dofollow checker: link input row */
+.dl-urlrow{display:flex;gap:8px;align-items:stretch}
+.dl-urlrow input{flex:1;min-width:0}
+.dl-urlrow .btn{white-space:nowrap}
+.dl-fetch-note{margin:6px 0 0;font-size:.82rem;color:#6b6459}
+.dl-fetch-note.dl-fn-err{color:#C6393E;font-weight:600}
+.dl-fetch-note.dl-fn-ok{color:#0B807C;font-weight:600}
