@@ -1,9 +1,10 @@
+<%- include('../partials/page-fetch') %>
 <section class="page-hero">
   <div id="ambient-canvas" class="ambient-canvas"></div>
   <div class="container page-hero-inner">
     <span class="eyebrow">Free Tool</span>
     <h1>Free Internal Link Checker: Audit a Page's Links and Anchors</h1>
-    <p>Paste a page's HTML and this <strong>free internal link checker</strong> sorts every link into internal, external and non-crawlable, then flags empty, generic and nofollowed anchors. It checks the links on one page you paste, with no signup, and nothing leaves your browser.</p>
+    <p>Paste a link or a page's HTML and this <strong>free internal link checker</strong> sorts every link into internal, external and non-crawlable, then flags empty, generic and nofollowed anchors. It checks the links on one page you paste, with no signup, and pasted text stays in your browser.</p>
   </div>
 </section>
 
@@ -13,11 +14,15 @@
       <form class="contact-form llms-form" id="il-form" onsubmit="return false;" aria-label="Internal link checker form">
         <div>
           <label for="il-url">The page's own URL</label>
-          <input type="text" id="il-url" placeholder="e.g. https://example.com/blog/my-post/">
+          <div class="dl-urlrow">
+            <input type="text" id="il-url" placeholder="e.g. https://example.com/blog/my-post/">
+            <button type="button" class="btn btn-primary" id="il-fetch">Check page</button>
+          </div>
+          <p id="il-note" class="dl-fetch-note" role="status" aria-live="polite">Press Check page to load the page from its address, or paste the HTML below.</p>
           <p style="font-size:0.85rem;color:#6b6459;margin:6px 0 0;">Used to tell internal links from external ones and to resolve relative links.</p>
         </div>
         <div>
-          <label for="il-html">Paste the page HTML</label>
+          <label for="il-html">Or paste the page HTML</label>
           <textarea id="il-html" style="min-height: 260px;" placeholder="<a href=&quot;/pricing&quot;>Pricing</a>&#10;<a href=&quot;https://other.com&quot; rel=&quot;nofollow&quot;>Partner</a>&#10;<a href=&quot;/about&quot;>click here</a>&#10;&#10;Tip: right-click the page, choose View Page Source, copy it and paste it here."></textarea>
         </div>
         <div>
@@ -48,7 +53,7 @@
     </div>
     <div class="tool-steps">
       <div class="process-step"><span class="step-num">01</span><h3>Copy the page HTML</h3><p>View the page source and copy the HTML of the page you want to check.</p></div>
-      <div class="process-step"><span class="step-num">02</span><h3>Paste it with the page URL</h3><p>Enter the page URL so the tool can tell internal links from external ones. Nothing is uploaded.</p></div>
+      <div class="process-step"><span class="step-num">02</span><h3>Paste it with the page URL</h3><p>Enter the page URL and press Check page to load it, or paste the HTML yourself. Pasted HTML stays in your browser.</p></div>
       <div class="process-step"><span class="step-num">03</span><h3>Read the link list</h3><p>Links are sorted into internal, external and non-crawlable, with flags for empty, generic and nofollowed anchors.</p></div>
     </div>
   </div>
@@ -106,8 +111,12 @@
         <p>Those links repeat on every page. Ignoring them lets you focus on the contextual links inside the content, which is where most internal linking decisions are made. Untick the option to include them.</p>
       </details>
       <details>
+        <summary>Can I enter a link instead of pasting the HTML?<span class="faq-icon"></span></summary>
+        <p>Yes. Enter the page address and press Check page. The tool downloads that one public page and runs the same check. If a site refuses automated visits, or builds its content with JavaScript, open the page in your browser and paste the HTML instead.</p>
+      </details>
+      <details>
         <summary>Does this tool store or send my data anywhere?<span class="faq-icon"></span></summary>
-        <p>No. Everything is checked in your browser with JavaScript, nothing is uploaded, logged, or stored on any server, including ours.</p>
+        <p>It depends on how you use it. HTML or text you paste is analysed in your browser and nothing is uploaded. If you enter a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider logs.</p>
       </details>
       <details>
         <summary>Is there a free internal link checker?<span class="faq-icon"></span></summary>
@@ -173,7 +182,8 @@
       { '@type': 'Question', name: 'What makes a link crawlable?', acceptedAnswer: { '@type': 'Answer', text: 'Google says it can only crawl a link that is an a element with an href attribute. Links that rely only on JavaScript events or other tags are unreliable for crawling.' } },
       { '@type': 'Question', name: 'What is bad anchor text?', acceptedAnswer: { '@type': 'Answer', text: 'Google recommends anchor text that is descriptive, reasonably concise and relevant to the page. Generic phrases like click here or read more do not say what the linked page is about.' } },
       { '@type': 'Question', name: 'Should internal links be nofollow?', acceptedAnswer: { '@type': 'Answer', text: 'Usually not. Google advises using nofollow selectively, for links you do not trust.' } },
-      { '@type': 'Question', name: 'Does this tool store or send my data anywhere?', acceptedAnswer: { '@type': 'Answer', text: 'No. Everything is checked in your browser with JavaScript - nothing is uploaded, logged, or stored on any server, including ours.' } },
+      { '@type': 'Question', name: "Can I enter a link instead of pasting the HTML?", acceptedAnswer: { '@type': 'Answer', text: "Yes. Enter the page address and press Check page. The tool downloads that one public page and runs the same check. If a site refuses automated visits, or builds its content with JavaScript, open the page in your browser and paste the HTML instead." } },
+      { '@type': 'Question', name: 'Does this tool store or send my data anywhere?', acceptedAnswer: { '@type': 'Answer', text: 'It depends on how you use it. HTML or text you paste is analysed in your browser and nothing is uploaded. If you enter a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider logs.' } },
       { '@type': 'Question', name: 'Is there a free internal link checker?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. This one is free, needs no signup and checks the page whose HTML you paste, in your browser.' } },
       { '@type': 'Question', name: 'Can this internal link analysis tool show which pages link to mine?', acceptedAnswer: { '@type': 'Answer', text: 'No. It shows the links on the page you paste. Use the Links report in Search Console for the pages that link to a page.' } }
     ]
@@ -266,6 +276,7 @@
 
   ['il-url', 'il-html'].forEach(function (id) { $(id).addEventListener('input', run); });
   $('il-body').addEventListener('change', run);
+  PageFetch.attach({ input: 'il-url', button: 'il-fetch', note: 'il-note', fill: function (r) { PageFetch.set('il-html', r.html); } });
   $('il-copy').addEventListener('click', function () {
     if (!current) return;
     var b = $('il-copy');

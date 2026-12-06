@@ -1,9 +1,10 @@
+<%- include('../partials/page-fetch') %>
 <section class="page-hero">
   <div id="ambient-canvas" class="ambient-canvas"></div>
   <div class="container page-hero-inner">
     <span class="eyebrow">Free Tool</span>
     <h1>Free Hreflang Generator for International SEO</h1>
-    <p>This <strong>free hreflang generator</strong> (a hreflang tag generator for HTML, XML sitemaps and HTTP headers) builds correct language and region annotations in seconds, and flags bad codes as you type. No signup, nothing leaves your browser.</p>
+    <p>This <strong>free hreflang generator</strong> (a hreflang tag generator for HTML, XML sitemaps and HTTP headers) builds correct language and region annotations in seconds, and flags bad codes as you type. No signup. Type your versions, or enter a page address to load the hreflang tags it already has. Text you type stays in your browser.</p>
   </div>
 </section>
 
@@ -11,6 +12,7 @@
   <div class="container contact-grid llms-tool-grid">
     <div>
       <form class="contact-form llms-form" id="hf-form" onsubmit="return false;" aria-label="Hreflang generator form">
+        <%- include('../partials/page-fetch-field', { id: 'hf', label: 'Start from an existing page (optional)', hint: 'Enter a page address and press Check page to load the hreflang tags it already has, or type the rows below.' }) %>
         <div>
           <label for="hf-rows">Language versions, one per line: <code>Language[-Region] | URL</code></label>
           <textarea id="hf-rows" style="min-height: 200px;" placeholder="en | https://example.com/&#10;en-GB | https://example.com/uk/&#10;fr | https://example.com/fr/&#10;es-MX | https://example.com/mx/">en | https://example.com/
@@ -58,7 +60,7 @@ es-MX | https://example.com/mx/</textarea>
       <h2>Generate hreflang tags in three steps</h2>
     </div>
     <div class="tool-steps">
-      <div class="process-step"><span class="step-num">01</span><h3>List your versions</h3><p>Add the URL of each language or regional version of the page.</p></div>
+      <div class="process-step"><span class="step-num">01</span><h3>List your versions</h3><p>Add the URL of each language or regional version of the page, or enter a page address to load the tags it already has.</p></div>
       <div class="process-step"><span class="step-num">02</span><h3>Set the codes</h3><p>Choose a language code, plus a region code if you target a country, and an x-default fallback.</p></div>
       <div class="process-step"><span class="step-num">03</span><h3>Paste the full block</h3><p>Copy the output and paste the same block on every version, self-reference included.</p></div>
     </div>
@@ -157,12 +159,16 @@ es-MX | https://example.com/mx/</textarea>
         <p>Use the HTTP Link header output. PDFs have no HTML head, so the annotation is sent in the response header instead.</p>
       </details>
       <details>
+        <summary>Can I load the hreflang tags from an existing page?<span class="faq-icon"></span></summary>
+        <p>Yes. Enter the page address and press Check page. The tool downloads that one public page, reads its hreflang link tags and any hreflang in the HTTP Link header, and fills the rows. It does not read hreflang that is only in an XML sitemap or that JavaScript adds after the page loads.</p>
+      </details>
+      <details>
         <summary>Does this tool store or send my data anywhere?<span class="faq-icon"></span></summary>
-        <p>No. Everything is generated in your browser with JavaScript, nothing is uploaded, logged, or stored on any server, including ours.</p>
+        <p>It depends on how you use it. HTML or text you paste is analysed in your browser and nothing is uploaded. If you enter a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider logs.</p>
       </details>
       <details>
         <summary>Is the hreflang generator free?<span class="faq-icon"></span></summary>
-        <p>Yes. It is free, needs no signup and runs in your browser, so your URLs are not uploaded.</p>
+        <p>Yes. It is free, needs no signup and runs in your browser, so URLs you type are not uploaded.</p>
       </details>
       <details>
         <summary>Where do I put the generated hreflang tags?<span class="faq-icon"></span></summary>
@@ -228,8 +234,9 @@ es-MX | https://example.com/mx/</textarea>
       { '@type': 'Question', name: 'Should a page list itself in its hreflang set?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. Each version must include a self-referencing entry plus all the alternates. The generator includes it automatically.' } },
       { '@type': 'Question', name: 'What is the right hreflang code for the UK?', acceptedAnswer: { '@type': 'Answer', text: 'en-GB. The code en-UK is a common mistake, because the ISO 3166-1 region code for the United Kingdom is GB.' } },
       { '@type': 'Question', name: 'How do I add hreflang to a PDF?', acceptedAnswer: { '@type': 'Answer', text: 'Use the HTTP Link header output. PDFs have no HTML head, so the annotation is sent in the response header instead.' } },
-      { '@type': 'Question', name: 'Does this tool store or send my data anywhere?', acceptedAnswer: { '@type': 'Answer', text: 'No. Everything is generated in your browser with JavaScript - nothing is uploaded, logged, or stored on any server, including ours.' } },
-      { '@type': 'Question', name: 'Is the hreflang generator free?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. It is free, needs no signup and runs in your browser, so your URLs are not uploaded.' } },
+      { '@type': 'Question', name: "Can I load the hreflang tags from an existing page?", acceptedAnswer: { '@type': 'Answer', text: "Yes. Enter the page address and press Check page. The tool downloads that one public page, reads its hreflang link tags and any hreflang in the HTTP Link header, and fills the rows. It does not read hreflang that is only in an XML sitemap or that JavaScript adds after the page loads." } },
+      { '@type': 'Question', name: 'Does this tool store or send my data anywhere?', acceptedAnswer: { '@type': 'Answer', text: 'It depends on how you use it. HTML or text you paste is analysed in your browser and nothing is uploaded. If you enter a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider logs.' } },
+      { '@type': 'Question', name: 'Is the hreflang generator free?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. It is free, needs no signup and runs in your browser, so URLs you type are not uploaded.' } },
       { '@type': 'Question', name: 'Where do I put the generated hreflang tags?', acceptedAnswer: { '@type': 'Answer', text: 'Paste the full block unchanged on each version of the page, in the head for HTML tags. If you chose sitemap annotations or HTTP headers, use that format instead and do not mix methods.' } }
     ]
   }) %>
@@ -313,6 +320,26 @@ es-MX | https://example.com/mx/</textarea>
     el.addEventListener('change', build);
   });
 
+  PageFetch.attach({ input: 'hf-page', button: 'hf-fetch', note: 'hf-note', fill: function (r) {
+    var doc = new DOMParser().parseFromString(r.html, 'text/html'), found = [], seen = {}, xdef = '';
+    function add(code, href) {
+      try { href = new URL(href, r.url).href; } catch (e) { return; }
+      code = String(code || '').trim(); if (!code || !href) return;
+      if (code.toLowerCase() === 'x-default') { if (!xdef) xdef = href; return; }
+      var key = code.toLowerCase() + '|' + href; if (seen[key]) return; seen[key] = 1; found.push({ code: code, href: href });
+    }
+    doc.querySelectorAll('link[rel~="alternate"][hreflang]').forEach(function (l) { add(l.getAttribute('hreflang'), l.getAttribute('href')); });
+    String(r.link || '').split(/,\s*(?=<)/).forEach(function (part) {
+      var m = /^\s*<([^>]+)>/.exec(part), h = /hreflang="?([^";\s]+)"?/i.exec(part);
+      if (m && h && /rel="?alternate"?/i.test(part)) add(h[1], m[1]);
+    });
+    if (!found.length && !xdef) return 'No hreflang tags were found on that page, so the rows below are unchanged.';
+    if (xdef) found.sort(function (a, b) { return (b.href === xdef) - (a.href === xdef); });
+    var ta = document.getElementById('hf-rows');
+    ta.value = found.map(function (f) { return f.code + ' | ' + f.href; }).join('\n');
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    return 'Loaded ' + found.length + ' hreflang row' + (found.length === 1 ? '' : 's') + (xdef ? ' (x-default was ' + xdef + (found.length && found[0].href === xdef ? ', now the first row' : ', which is not one of the rows') + ')' : '') + '. Check them, then pick an output format.';
+  } });
   document.getElementById('hf-copy').addEventListener('click', function () {
     var text = document.getElementById('hf-output').textContent;
     if (!text || text.indexOf('Add at least one') !== -1) return;

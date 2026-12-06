@@ -1,3 +1,4 @@
+<%- include('../partials/page-fetch') %>
 <section class="page-hero">
   <div id="ambient-canvas" class="ambient-canvas"></div>
   <div class="container page-hero-inner">
@@ -11,8 +12,9 @@
   <div class="container contact-grid llms-tool-grid">
     <div>
       <form class="contact-form llms-form" id="at-form" onsubmit="return false;" aria-label="Anchor text checker form">
+        <%- include('../partials/page-fetch-field', {"id":"at"}) %>
         <div>
-          <label for="at-input">Anchor texts, or page HTML</label>
+          <label for="at-input">Anchor texts, or page HTML (or enter a page address above)</label>
           <textarea id="at-input" rows="10" placeholder="One anchor per line, for example:&#10;click here&#10;link building campaign&#10;Contomatix&#10;https://example.com/page&#10;&#10;Or paste the HTML of a page and the tool reads every link text."></textarea>
         </div>
         <div>
@@ -76,13 +78,13 @@
     <ul>
       <li><strong>External anchors:</strong> open the Links report in Google Search Console and look at Top linking text, or paste the HTML of a page that links to you.</li>
       <li><strong>Internal anchors:</strong> paste the HTML of a page on your own site. The tool reads every link text it finds.</li>
-      <li><strong>Competitor pages:</strong> view the source of a page, copy the HTML and paste it in. Nothing is sent anywhere.</li>
+      <li><strong>Competitor pages:</strong> view the source of a page, copy the HTML and paste it in, or enter the page address and press Check page. HTML you paste is not sent anywhere.</li>
     </ul>
     <p>For a deeper look at a single page's links, use the <a href="/tools/internal-link-checker">internal link checker</a>, and use the <a href="/tools/dofollow-link-checker">dofollow link checker</a> to see which links are qualified.</p>
 
     <h2>Related Questions About Anchor Text Checking</h2>
     <h3>Anchor Text Checker: What This Tool Does</h3>
-    <p>This <strong>anchor text checker</strong> sorts every link text you give it into branded, exact match, partial match, naked URL, generic, too long and descriptive. It reports counts and flags patterns, and it runs in your browser, so nothing is sent anywhere.</p>
+    <p>This <strong>anchor text checker</strong> sorts every link text you give it into branded, exact match, partial match, naked URL, generic, too long and descriptive. It reports counts and flags patterns. Text and HTML you paste stay in your browser; if you enter a page link, our server downloads that one page for you.</p>
     <h3>Anchor Text Backlink Checker: Where to Get the Anchors</h3>
     <p>For backlinks, open the Links report in Google Search Console and copy Top linking text, or paste the HTML of a page that links to you. For a competitor page, view the source and paste it in. The tool reads every link text it finds.</p>
     <h3>Anchor Text Checker Tool: What Counts as Generic or Too Long</h3>
@@ -118,12 +120,16 @@
         <p>Not by themselves. Repeating the same keyword-rich anchor across many links, especially links you built, can look manipulative, and Google calls keyword stuffing a violation of its spam policies.</p>
       </details>
       <details>
+        <summary>Can I enter a link instead of pasting the HTML?<span class="faq-icon"></span></summary>
+        <p>Yes. Enter the page address and press Check page. The tool downloads that one public page and runs the same check. If a site refuses automated visits, or builds its content with JavaScript, open the page in your browser and paste the HTML instead.</p>
+      </details>
+      <details>
         <summary>Does this tool store or send my data anywhere?<span class="faq-icon"></span></summary>
-        <p>No. Everything is analysed in your browser with JavaScript, nothing is uploaded, logged, or stored on any server, including ours.</p>
+        <p>It depends on how you use it. HTML or text you paste is analysed in your browser and nothing is uploaded. If you enter a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider logs.</p>
       </details>
       <details>
         <summary>Is there a free anchor text checker?<span class="faq-icon"></span></summary>
-        <p>Yes. This one is free, needs no signup and runs in your browser, so your links and HTML are not uploaded.</p>
+        <p>Yes. This one is free, needs no signup and runs in your browser, so links and HTML you paste are not uploaded.</p>
       </details>
       <details>
         <summary>Can this tool generate anchor text for me?<span class="faq-icon"></span></summary>
@@ -185,8 +191,9 @@
       { '@type': 'Question', name: 'What is a good anchor text distribution?', acceptedAnswer: { '@type': 'Answer', text: 'Google gives no target percentages. Natural profiles tend to contain many branded and descriptive anchors and few exact-match ones. Use the tool to spot heavy repetition or generic anchors, not to chase a ratio.' } },
       { '@type': 'Question', name: 'Does the tool fetch my backlinks?', acceptedAnswer: { '@type': 'Answer', text: 'No. It analyses only the anchors or HTML you paste. Export your anchors from Search Console or paste a page HTML.' } },
       { '@type': 'Question', name: 'Are exact match anchors bad?', acceptedAnswer: { '@type': 'Answer', text: 'Not by themselves. Repeating the same keyword-rich anchor across many links can look manipulative, and Google calls keyword stuffing a violation of its spam policies.' } },
-      { '@type': 'Question', name: 'Does this tool store or send my data anywhere?', acceptedAnswer: { '@type': 'Answer', text: 'No. Everything is analysed in your browser with JavaScript - nothing is uploaded, logged, or stored on any server, including ours.' } },
-      { '@type': 'Question', name: 'Is there a free anchor text checker?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. This one is free, needs no signup and runs in your browser, so your links and HTML are not uploaded.' } },
+      { '@type': 'Question', name: "Can I enter a link instead of pasting the HTML?", acceptedAnswer: { '@type': 'Answer', text: "Yes. Enter the page address and press Check page. The tool downloads that one public page and runs the same check. If a site refuses automated visits, or builds its content with JavaScript, open the page in your browser and paste the HTML instead." } },
+      { '@type': 'Question', name: 'Does this tool store or send my data anywhere?', acceptedAnswer: { '@type': 'Answer', text: 'It depends on how you use it. HTML or text you paste is analysed in your browser and nothing is uploaded. If you enter a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider logs.' } },
+      { '@type': 'Question', name: 'Is there a free anchor text checker?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. This one is free, needs no signup and runs in your browser, so links and HTML you paste are not uploaded.' } },
       { '@type': 'Question', name: 'Can this tool generate anchor text for me?', acceptedAnswer: { '@type': 'Answer', text: 'No. It checks and sorts the anchors you give it. A good anchor is descriptive, reasonably concise and relevant to both pages, and you write it by describing the page you link to.' } }
     ]
   }) %>
@@ -270,6 +277,7 @@
   }
 
   Array.prototype.slice.call($('at-form').querySelectorAll('input,textarea')).forEach(function (e) { e.addEventListener('input', run); e.addEventListener('change', run); });
+  PageFetch.attach({ input: 'at-page', button: 'at-fetch', note: 'at-note', fill: function (r) { PageFetch.set('at-input', r.html); } });
   $('at-copy').addEventListener('click', function () {
     if (!current) return; var b = $('at-copy');
     if (navigator.clipboard) navigator.clipboard.writeText(current).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); });

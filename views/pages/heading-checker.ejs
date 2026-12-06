@@ -1,9 +1,10 @@
+<%- include('../partials/page-fetch') %>
 <section class="page-hero">
   <div id="ambient-canvas" class="ambient-canvas"></div>
   <div class="container page-hero-inner">
     <span class="eyebrow">Free Tool</span>
     <h1>Free Heading Checker: See Your H1–H6 Outline and Fix Problems</h1>
-    <p>Paste a page's HTML and this <strong>free heading checker</strong> pulls out every <strong>H1–H6 heading tag</strong>, shows them as an indented outline and flags skipped levels, empty headings, a missing H1 and repeated text. No signup, nothing leaves your browser.</p>
+    <p>Paste a link or a page's HTML and this <strong>free heading checker</strong> pulls out every <strong>H1–H6 heading tag</strong>, shows them as an indented outline and flags skipped levels, empty headings, a missing H1 and repeated text. No signup, pasted text stays in your browser.</p>
   </div>
 </section>
 
@@ -11,8 +12,9 @@
   <div class="container contact-grid llms-tool-grid">
     <div>
       <form class="contact-form llms-form" id="hc-form" onsubmit="return false;" aria-label="Heading checker form">
+        <%- include('../partials/page-fetch-field', {"id":"hc"}) %>
         <div>
-          <label for="hc-input">Paste your page HTML</label>
+          <label for="hc-input">Or paste your page HTML</label>
           <textarea id="hc-input" style="min-height: 330px;" placeholder="<h1>Page title</h1>&#10;<h2>First section</h2>&#10;<h3>A sub-point</h3>&#10;<h2>Second section</h2>&#10;&#10;Tip: right-click the page, choose View Page Source, copy it and paste it here."></textarea>
         </div>
       </form>
@@ -37,7 +39,7 @@
     </div>
     <div class="tool-steps">
       <div class="process-step"><span class="step-num">01</span><h3>Copy the page HTML</h3><p>View the page source and copy the HTML. If headings are added by scripts, copy the rendered HTML from the developer tools instead.</p></div>
-      <div class="process-step"><span class="step-num">02</span><h3>Paste it in</h3><p>Paste the HTML into the box. The check runs in your browser and nothing is uploaded.</p></div>
+      <div class="process-step"><span class="step-num">02</span><h3>Paste it in</h3><p>Paste the HTML into the box, or enter the page address and press Check page. Pasted HTML stays in your browser.</p></div>
       <div class="process-step"><span class="step-num">03</span><h3>Read the outline</h3><p>Every H1 to H6 appears as an indented outline, with flags for skipped levels, empty headings and repeated text.</p></div>
     </div>
   </div>
@@ -96,8 +98,12 @@
         <p>Only if they are in the HTML you paste. View Page Source shows the HTML as the server sent it, so headings built later by scripts will not appear. To include them, copy the rendered HTML from your browser's developer tools instead.</p>
       </details>
       <details>
+        <summary>Can I enter a link instead of pasting the HTML?<span class="faq-icon"></span></summary>
+        <p>Yes. Enter the page address and press Check page. The tool downloads that one public page and runs the same check. If a site refuses automated visits, or builds its content with JavaScript, open the page in your browser and paste the HTML instead.</p>
+      </details>
+      <details>
         <summary>Does this tool store or send my data anywhere?<span class="faq-icon"></span></summary>
-        <p>No. Everything is checked in your browser with JavaScript, nothing is uploaded, logged, or stored on any server, including ours.</p>
+        <p>It depends on how you use it. HTML or text you paste is analysed in your browser and nothing is uploaded. If you enter a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider logs.</p>
       </details>
       <details>
         <summary>Is there a free H1 checker?<span class="faq-icon"></span></summary>
@@ -163,7 +169,8 @@
       { '@type': 'Question', name: 'Does skipping a heading level hurt rankings?', acceptedAnswer: { '@type': 'Answer', text: 'Google says it does not matter for Search if headings are used out of order. The W3C advises avoiding skipped ranks because it can confuse people using assistive technology.' } },
       { '@type': 'Question', name: 'Should headings contain keywords?', acceptedAnswer: { '@type': 'Answer', text: 'Use words that describe the section honestly. A heading that reads naturally will usually contain the relevant terms without forcing them in.' } },
       { '@type': 'Question', name: 'Does it read headings that are added by JavaScript?', acceptedAnswer: { '@type': 'Answer', text: 'Only if they are in the HTML you paste. To include script-built headings, copy the rendered HTML from your browser developer tools.' } },
-      { '@type': 'Question', name: 'Does this tool store or send my data anywhere?', acceptedAnswer: { '@type': 'Answer', text: 'No. Everything is checked in your browser with JavaScript - nothing is uploaded, logged, or stored on any server, including ours.' } },
+      { '@type': 'Question', name: "Can I enter a link instead of pasting the HTML?", acceptedAnswer: { '@type': 'Answer', text: "Yes. Enter the page address and press Check page. The tool downloads that one public page and runs the same check. If a site refuses automated visits, or builds its content with JavaScript, open the page in your browser and paste the HTML instead." } },
+      { '@type': 'Question', name: 'Does this tool store or send my data anywhere?', acceptedAnswer: { '@type': 'Answer', text: 'It depends on how you use it. HTML or text you paste is analysed in your browser and nothing is uploaded. If you enter a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider logs.' } },
       { '@type': 'Question', name: 'Is there a free H1 checker?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. This one is free, needs no signup and checks the HTML you paste in your browser.' } },
       { '@type': 'Question', name: 'Can I check the headings of a live page by URL?', acceptedAnswer: { '@type': 'Answer', text: 'Not by URL. Copy the page\'s HTML with View Page Source and paste it, because browsers block most cross-site requests and pasting keeps your page private.' } }
     ]
@@ -232,6 +239,7 @@
   }
 
   $('hc-input').addEventListener('input', run);
+  PageFetch.attach({ input: 'hc-page', button: 'hc-fetch', note: 'hc-note', fill: function (r) { PageFetch.set('hc-input', r.html); } });
   run();
 })();
 </script>

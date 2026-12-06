@@ -431,7 +431,7 @@ app.get('/tools/sitemap-generator', (req, res) => {
 app.get('/tools/hreflang-generator', (req, res) => {
   res.render('pages/hreflang-generator', {
     title: 'Free Hreflang Generator: Hreflang Tag Generator | Contomatix',
-    description: 'Free hreflang generator: build hreflang tags for HTML, XML sitemaps or HTTP headers, with self-references, x-default and code checks. No signup.',
+    description: 'Free hreflang generator: build hreflang tags for HTML, XML sitemaps or HTTP headers, or load them from a live page, with x-default and code checks.',
     pageClass: 'page-tool'
   });
 });
@@ -463,7 +463,7 @@ app.get('/tools/slug-generator', (req, res) => {
 app.get('/tools/heading-checker', (req, res) => {
   res.render('pages/heading-checker', {
     title: 'Free Heading Checker: H1-H6 Outline Tool | Contomatix',
-    description: 'Paste a page HTML to see its H1-H6 heading outline and flag skipped levels, empty headings, a missing H1 and repeated text. Free, no signup.',
+    description: 'Paste a link or page HTML to see its H1-H6 heading outline and flag skipped levels, empty headings, a missing H1 and repeated text. Free, no signup.',
     pageClass: 'page-tool'
   });
 });
@@ -487,7 +487,7 @@ app.get('/tools/seo-proposal-generator', (req, res) => {
 app.get('/tools/internal-link-checker', (req, res) => {
   res.render('pages/internal-link-checker', {
     title: 'Free Internal Link Checker: Audit Page Links | Contomatix',
-    description: 'Paste a page HTML to sort its links into internal, external and non-crawlable, and flag empty, generic and nofollowed anchors. Free, no signup.',
+    description: 'Paste a link or page HTML to sort its links into internal, external and non-crawlable, and flag empty, generic and nofollowed anchors. Free, no signup.',
     pageClass: 'page-tool'
   });
 });
@@ -511,7 +511,7 @@ app.get('/tools/schema-markup-validator', (req, res) => {
 app.get('/tools/technical-seo-audit-tool', (req, res) => {
   res.render('pages/technical-seo-audit-tool', {
     title: 'Free SEO Page Audit: Technical SEO Audit Tool | Contomatix',
-    description: 'Run a free SEO page audit: paste a page HTML and check title, meta description, headings, canonical, robots, hreflang, schema, images and links.',
+    description: 'Run a free SEO page audit: enter a link or paste page HTML and check title, meta description, headings, canonical, robots, hreflang, schema, images and links.',
     pageClass: 'page-tool'
   });
 });
@@ -583,7 +583,7 @@ app.get('/tools/anchor-text-checker', (req, res) => {
 app.get('/tools/outbound-link-checker', (req, res) => {
   res.render('pages/outbound-link-checker', {
     title: 'Free Outbound Link Checker: List External Links | Contomatix',
-    description: 'Paste a page HTML and list every external link grouped by domain, with nofollow, sponsored and ugc status and flags for insecure and shortened links. Free.',
+    description: 'Paste a link or page HTML and list every external link grouped by domain, with nofollow, sponsored and ugc status and flags for insecure and shortened links. Free.',
     pageClass: 'page-tool'
   });
 });
@@ -663,7 +663,7 @@ app.get('/tools/redirect-mapper', (req, res) => {
 app.get('/tools/canonical-tag-checker', (req, res) => {
   res.render('pages/canonical-tag-checker', {
     title: 'Free Canonical Tag Checker: Find Errors | Contomatix',
-    description: 'Paste a page URL and its HTML source to find missing, duplicate, relative or misplaced canonical tags and compare them with the page URL. Free, no signup.',
+    description: 'Enter a page URL (or paste its HTML source) to find missing, duplicate, relative or misplaced canonical tags and compare them with the page URL. Free, no signup.',
     pageClass: 'page-tool'
   });
 });
@@ -890,7 +890,7 @@ app.post('/api/fetch-page', fetchBurstLimit, fetchHourLimit, async (req, res) =>
   activeFetches++;
   try {
     const r = await fetchPage(url);
-    res.json({ ok: true, url: r.url, status: r.status, contentType: r.contentType, xRobots: r.xRobots, html: r.html, bytes: r.bytes, truncated: r.truncated, redirects: r.redirects });
+    res.json({ ok: true, url: r.url, status: r.status, contentType: r.contentType, xRobots: r.xRobots, link: r.link, html: r.html, bytes: r.bytes, truncated: r.truncated, redirects: r.redirects });
   } catch (e) {
     const known = e instanceof FetchError;
     res.status(known && e.code === 'invalid_url' ? 400 : 200).json({ ok: false, code: known ? e.code : 'unreachable', error: known ? e.message + (e.code === 'invalid_url' || e.code === 'blocked' ? '' : ' Paste the page HTML below instead.') : 'The page could not be checked. Paste its HTML below instead.' });

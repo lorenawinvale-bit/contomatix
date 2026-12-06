@@ -1,0 +1,46 @@
+<script>
+/* Shared by the free tools that can start from a page address: asks our server to download one public page
+   (POST /api/fetch-page) and hands the result to the tool. Pasted HTML never goes through this. */
+window.PageFetch = {
+  attach: function (o) {
+    var input = document.getElementById(o.input), btn = document.getElementById(o.button), note = document.getElementById(o.note), busy = false;
+    function say(msg, kind) { note.textContent = msg; note.className = 'dl-fetch-note' + (kind ? ' dl-fn-' + kind : ''); }
+    function go() {
+      var addr = (input.value || '').trim();
+      if (!addr) { say('Enter a web address first, or paste the page HTML below.', 'err'); return; }
+      if (busy) return;
+      busy = true; btn.disabled = true; btn.textContent = 'Checking...'; say('Downloading the page...', '');
+      fetch('/api/fetch-page', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: addr }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.ok) { say((j && j.error) || 'The page could not be checked. Paste its HTML below instead.', 'err'); return; }
+          if (j.status >= 400 || !j.html) {
+            say(j.status === 404 || j.status === 410 ? 'That page was not found (HTTP ' + j.status + '). Check the address.' : (j.status === 401 || j.status === 403 || j.status === 429 ? 'The site answered HTTP ' + j.status + ' and may refuse automated visits. Open the page, view its source and paste the HTML below.' : 'The site answered HTTP ' + j.status + '. Try again later, or paste the page HTML below.'), 'err');
+            return;
+          }
+          input.value = j.url;
+          var extra = o.fill(j);
+          say('Checked ' + j.url + ' (HTTP ' + j.status + ', ' + Math.max(1, Math.round(j.bytes / 1024)) + ' KB' + (j.truncated ? ', first 2.5 MB only' : '') + (j.redirects && j.redirects.length ? ', redirected' : '') + '). The page was not saved.' + (typeof extra === 'string' ? ' ' + extra : ''), 'ok');
+        })
+        .catch(function () { say('Could not reach the checker. Paste the page HTML below instead.', 'err'); })
+        .then(function () { busy = false; btn.disabled = false; btn.textContent = 'Check page'; });
+    }
+    btn.addEventListener('click', go);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  },
+  // Puts a value in a field and lets the tool's own input listener run.
+  set: function (id, value) { var e = document.getElementById(id); if (!e) return; e.value = value; e.dispatchEvent(new Event('input', { bubbles: true })); },
+  // Readable article text from a page's HTML, for the readability checker.
+  mainText: function (html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('script,style,noscript,template,nav,aside,footer,form,[class*="share"],[class*="social"],[class*="related"],[class*="comment"],[class*="sidebar"],[class*="breadcrumb"],[class*="newsletter"]').forEach(function (n) { n.remove(); });
+    var sels = ['[itemprop="articleBody"]', '.entry-content', '.post-content', '.post-body', '.article-content', '.article-body', '.single-content', '.blog-content', '.prose', 'article', 'main', '[role="main"]'], main = null, bestLen = 0;
+    for (var i = 0; i < sels.length && !(main && bestLen >= 1500); i++) {
+      var list = doc.querySelectorAll(sels[i]);
+      for (var j = 0; j < list.length; j++) { var len = (list[j].textContent || '').replace(/\s+/g, ' ').trim().length; if (len > bestLen) { main = list[j]; bestLen = len; } }
+    }
+    main = main || doc.body;
+    return Array.prototype.map.call(main.querySelectorAll('h1,h2,h3,h4,p,li,blockquote'), function (n) { return (n.textContent || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n\n');
+  }
+};
+</script>

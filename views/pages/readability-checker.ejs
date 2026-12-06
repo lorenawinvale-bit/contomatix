@@ -1,9 +1,10 @@
+<%- include('../partials/page-fetch') %>
 <section class="page-hero">
   <div id="ambient-canvas" class="ambient-canvas"></div>
   <div class="container page-hero-inner">
     <span class="eyebrow">Free Tool</span>
     <h1>Free Readability &amp; Content Score Checker</h1>
-    <p>This <strong>free readability checker</strong> scores your content's reading ease, word and sentence counts, keyword density, and passive-voice usage instantly. No signup, nothing leaves your browser.</p>
+    <p>This <strong>free readability checker</strong> scores your content's reading ease, word and sentence counts, keyword density, and passive-voice usage instantly. Paste text or enter a link to an article. No signup, and text you paste stays in your browser.</p>
   </div>
 </section>
 
@@ -11,8 +12,9 @@
   <div class="container contact-grid llms-tool-grid">
     <div>
       <form class="contact-form llms-form" id="rd-form" onsubmit="return false;" aria-label="Readability checker form">
+        <%- include('../partials/page-fetch-field', {"id":"rd","label":"Page address (optional)","hint":"Enter a link to an article and press Check page, or paste your text below."}) %>
         <div>
-          <label for="rd-content">Paste your content</label>
+          <label for="rd-content">Or paste your content</label>
           <textarea id="rd-content" style="min-height: 260px;" placeholder="Paste a paragraph, blog post, or any text you want scored for readability."></textarea>
         </div>
         <div>
@@ -115,8 +117,12 @@
         <p>Not as a direct ranking formula, modern search engines use semantic understanding, not keyword counting. Density here is a sanity check against accidental keyword stuffing, not a target to hit.</p>
       </details>
       <details>
+        <summary>Can I check an article by its link?<span class="faq-icon"></span></summary>
+        <p>Yes. Enter the page address and press Check page. The tool downloads the page and scores its article text. If a site blocks the download, copy the text and paste it into the box instead.</p>
+      </details>
+      <details>
         <summary>Does this tool store or send my content anywhere?<span class="faq-icon"></span></summary>
-        <p>No. Everything is calculated in your browser with JavaScript, nothing is uploaded, logged, or stored on any server, including ours.</p>
+        <p>It depends on how you use it. HTML or text you paste is analysed in your browser and nothing is uploaded. If you enter a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider logs.</p>
       </details>
     </div>
 
@@ -168,7 +174,8 @@
       { '@type': 'Question', name: 'Is a lower readability score always bad?', acceptedAnswer: { '@type': 'Answer', text: 'No. Legal, medical, and academic writing often needs precision that naturally lowers the score. Match the score to your actual audience and subject matter.' } },
       { '@type': 'Question', name: 'How accurate is the passive-voice detection?', acceptedAnswer: { '@type': 'Answer', text: "It's a pattern-matching heuristic, not a full grammatical parse, so treat flagged sentences as worth a second look rather than a definitive verdict." } },
       { '@type': 'Question', name: 'Does keyword density affect my search ranking?', acceptedAnswer: { '@type': 'Answer', text: 'Not as a direct ranking formula, modern search engines use semantic understanding, not keyword counting.' } },
-      { '@type': 'Question', name: 'Does this tool store or send my content anywhere?', acceptedAnswer: { '@type': 'Answer', text: 'No. Everything is calculated in your browser with JavaScript, nothing is uploaded, logged, or stored on any server, including ours.' } }
+      { '@type': 'Question', name: "Can I check an article by its link?", acceptedAnswer: { '@type': 'Answer', text: "Yes. Enter the page address and press Check page. The tool downloads the page and scores its article text. If a site blocks the download, copy the text and paste it into the box instead." } },
+      { '@type': 'Question', name: 'Does this tool store or send my content anywhere?', acceptedAnswer: { '@type': 'Answer', text: 'It depends on how you use it. HTML or text you paste is analysed in your browser and nothing is uploaded. If you enter a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider logs.' } }
     ]
   }) %>
 </script>
@@ -261,5 +268,6 @@
 
   document.getElementById('rd-content').addEventListener('input', build);
   document.getElementById('rd-keyword').addEventListener('input', build);
+  PageFetch.attach({ input: 'rd-page', button: 'rd-fetch', note: 'rd-note', fill: function (r) { PageFetch.set('rd-content', PageFetch.mainText(r.html)); } });
 })();
 </script>

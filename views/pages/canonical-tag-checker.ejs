@@ -1,9 +1,10 @@
+<%- include('../partials/page-fetch') %>
 <section class="page-hero">
   <div id="ambient-canvas" class="ambient-canvas"></div>
   <div class="container page-hero-inner">
     <span class="eyebrow">Free Tool</span>
     <h1>Free Canonical Tag Checker: Find Canonical Errors in Your Page Source</h1>
-    <p>Paste a page's URL and its HTML source and this <strong>free canonical tag checker</strong> finds the canonical link, flags missing, duplicate, relative or misplaced tags, and compares it with the page URL. No signup, nothing leaves your browser.</p>
+    <p>Enter a page's URL (or paste its HTML source) and this <strong>free canonical tag checker</strong> finds the canonical link, flags missing, duplicate, relative or misplaced tags, and compares it with the page URL. No signup, pasted text stays in your browser.</p>
   </div>
 </section>
 
@@ -13,10 +14,14 @@
       <form class="contact-form llms-form" id="ct-form" onsubmit="return false;" aria-label="Canonical tag checker form">
         <div>
           <label for="ct-url">Page URL (the address you opened)</label>
-          <input id="ct-url" type="text" placeholder="https://example.com/blog/my-post/" autocomplete="off">
+          <div class="dl-urlrow">
+            <input id="ct-url" type="text" placeholder="https://example.com/blog/my-post/" autocomplete="off">
+            <button type="button" class="btn btn-primary" id="ct-fetch">Check page</button>
+          </div>
+          <p id="ct-note" class="dl-fetch-note" role="status" aria-live="polite">Press Check page to load the page from its address, or paste the HTML below.</p>
         </div>
         <div>
-          <label for="ct-html">Page HTML source (view-source, copy all, paste)</label>
+          <label for="ct-html">Or paste the page HTML source (view-source, copy all, paste)</label>
           <textarea id="ct-html" style="min-height: 210px;" placeholder="&lt;html&gt;&#10;&lt;head&gt;&#10;  &lt;title&gt;My post&lt;/title&gt;&#10;  &lt;link rel=&quot;canonical&quot; href=&quot;https://example.com/blog/my-post/&quot;&gt;&#10;&lt;/head&gt;"></textarea>
         </div>
         <div>
@@ -59,8 +64,8 @@
     <h2>Canonical Tag Checker FAQs</h2>
     <div class="faq-list" style="margin-top: 22px;">
       <details>
-        <summary>Why do I need to paste the source instead of entering a URL?<span class="faq-icon"></span></summary>
-        <p>Browsers block a page from reading another site's HTML, and fetching it through a server would mean sending your data to us. Pasting keeps everything in your browser.</p>
+        <summary>Can I enter a URL instead of pasting the source?<span class="faq-icon"></span></summary>
+        <p>Yes. Enter the page URL and press Check page: our server downloads that one public page and its Link header, and your browser runs the check. A browser cannot read another site's HTML by itself, which is why the download goes through our server. If a site blocks it, paste the source instead and it stays in your browser.</p>
       </details>
       <details>
         <summary>Should every page have a self-referencing canonical?<span class="faq-icon"></span></summary>
@@ -76,7 +81,7 @@
       </details>
       <details>
         <summary>Does this tool store or send my data anywhere?<span class="faq-icon"></span></summary>
-        <p>No. The source is parsed in your browser with JavaScript, nothing is uploaded, logged, or stored on any server, including ours.</p>
+        <p>It depends on how you use it. HTML or text you paste is analysed in your browser and nothing is uploaded. If you enter a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider logs.</p>
       </details>
     </div>
 
@@ -124,11 +129,11 @@
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: [
-      { '@type': 'Question', name: 'Why do I need to paste the source instead of entering a URL?', acceptedAnswer: { '@type': 'Answer', text: 'Browsers block a page from reading another site HTML, and fetching it through a server would mean sending your data to us. Pasting keeps everything in your browser.' } },
+      { '@type': 'Question', name: 'Can I enter a URL instead of pasting the source?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. Enter the page URL and press Check page: our server downloads that one public page and its Link header, and your browser runs the check. A browser cannot read another site’s HTML by itself, which is why the download goes through our server. If a site blocks it, paste the source instead and it stays in your browser.' } },
       { '@type': 'Question', name: 'Should every page have a self-referencing canonical?', acceptedAnswer: { '@type': 'Answer', text: 'It is a common and safe practice, because it states the preferred URL when the same page can be reached with tracking parameters or different casing. It is not required.' } },
       { '@type': 'Question', name: 'Is a relative canonical URL wrong?', acceptedAnswer: { '@type': 'Answer', text: 'Relative paths can work, but an absolute URL leaves less room for error, so the tool recommends the absolute form.' } },
       { '@type': 'Question', name: 'What if the canonical points to a different page?', acceptedAnswer: { '@type': 'Answer', text: 'That is valid when the page is a duplicate or near-duplicate of the target. The tool lists the differences so you can confirm it is intentional.' } },
-      { '@type': 'Question', name: 'Does this tool store or send my data anywhere?', acceptedAnswer: { '@type': 'Answer', text: 'No. The source is parsed in your browser with JavaScript - nothing is uploaded, logged, or stored on any server, including ours.' } }
+      { '@type': 'Question', name: 'Does this tool store or send my data anywhere?', acceptedAnswer: { '@type': 'Answer', text: 'It depends on how you use it. HTML or text you paste is analysed in your browser and nothing is uploaded. If you enter a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider logs.' } }
     ]
   }) %>
 </script>
@@ -226,6 +231,7 @@
   }
 
   ['ct-url', 'ct-html', 'ct-header'].forEach(function (id) { $(id).addEventListener('input', run); });
+  PageFetch.attach({ input: 'ct-url', button: 'ct-fetch', note: 'ct-note', fill: function (r) { PageFetch.set('ct-header', r.link || ''); PageFetch.set('ct-html', r.html); } });
   $('ct-copy').addEventListener('click', function () {
     if (!text) return;
     var b = $('ct-copy');

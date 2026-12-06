@@ -1,9 +1,10 @@
+<%- include('../partials/page-fetch') %>
 <section class="page-hero">
   <div id="ambient-canvas" class="ambient-canvas"></div>
   <div class="container page-hero-inner">
     <span class="eyebrow">Free Tool</span>
     <h1>Free Schema Markup Validator: Check JSON-LD and Required Properties</h1>
-    <p>Paste JSON-LD or a page's HTML and this <strong>free schema markup validator</strong> parses every block, finds syntax errors and checks the properties Google documents for FAQ, Breadcrumb, Article, Product, LocalBusiness and Organization markup. No signup, nothing leaves your browser.</p>
+    <p>Paste JSON-LD, a link or a page's HTML and this <strong>free schema markup validator</strong> parses every block, finds syntax errors and checks the properties Google documents for FAQ, Breadcrumb, Article, Product, LocalBusiness and Organization markup. No signup, pasted text stays in your browser.</p>
   </div>
 </section>
 
@@ -11,8 +12,9 @@
   <div class="container contact-grid llms-tool-grid">
     <div>
       <form class="contact-form llms-form" id="sv-form" onsubmit="return false;" aria-label="Schema markup validator form">
+        <%- include('../partials/page-fetch-field', {"id":"sv"}) %>
         <div>
-          <label for="sv-input">JSON-LD or page HTML (paste either)</label>
+          <label for="sv-input">Or paste JSON-LD or page HTML</label>
           <textarea id="sv-input" style="min-height: 300px;" placeholder='{&#10;  "@context": "https://schema.org",&#10;  "@type": "FAQPage",&#10;  "mainEntity": [{&#10;    "@type": "Question",&#10;    "name": "What is a sitemap?",&#10;    "acceptedAnswer": { "@type": "Answer", "text": "A file that lists the URLs of a site." }&#10;  }]&#10;}'></textarea>
         </div>
       </form>
@@ -62,7 +64,7 @@
 
     <h2>Quick Answers About Schema Markup Checking</h2>
     <h3>Schema Markup Validator: What It Checks</h3>
-    <p>This <strong>schema markup validator</strong> parses every JSON-LD block, checks for @context and @type, and applies the required and recommended properties from Google's documentation for common types. It runs in your browser and nothing is uploaded.</p>
+    <p>This <strong>schema markup validator</strong> parses every JSON-LD block, checks for @context and @type, and applies the required and recommended properties from Google's documentation for common types. It runs in your browser: markup you paste is not uploaded, and a page link is downloaded by our server for you.</p>
     <h3>What We Found Scanning Our Own Site</h3>
     <p>On 26 October 2026 we scanned 406 of our own pages. Every one carried Organization markup, 371 carried FAQPage, 347 carried BlogPosting and 393 carried BreadcrumbList. One page had a block flagged as bad, and none used microdata. A scan like this takes minutes and tells you what you are actually shipping.</p>
     <h3>Schema Markup Checker vs Google's Rich Results Test</h3>
@@ -90,12 +92,16 @@
         <p>Yes. The tool extracts every <code>application/ld+json</code> script block and validates each one separately. Microdata and RDFa are not read.</p>
       </details>
       <details>
+        <summary>Can I enter a link instead of pasting the HTML?<span class="faq-icon"></span></summary>
+        <p>Yes. Enter the page address and press Check page. The tool downloads that one public page and runs the same check. If a site refuses automated visits, or builds its content with JavaScript, open the page in your browser and paste the HTML instead.</p>
+      </details>
+      <details>
         <summary>Does this tool store or send my data anywhere?<span class="faq-icon"></span></summary>
-        <p>No. The markup is parsed in your browser with JavaScript. Nothing is uploaded, logged or stored on any server, including ours.</p>
+        <p>It depends on how you use it. HTML or text you paste is analysed in your browser and nothing is uploaded. If you enter a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider logs.</p>
       </details>
       <details>
         <summary>Is there a free schema markup validator?<span class="faq-icon"></span></summary>
-        <p>Yes. This one is free, needs no signup and runs in your browser, so your markup is not uploaded.</p>
+        <p>Yes. This one is free, needs no signup and runs in your browser, so markup you paste is not uploaded.</p>
       </details>
       <details>
         <summary>Does valid schema guarantee a rich result?<span class="faq-icon"></span></summary>
@@ -157,8 +163,9 @@
       { '@type': 'Question', name: 'Is this the same as Google\'s Rich Results Test?', acceptedAnswer: { '@type': 'Answer', text: 'No. This tool applies the documented required and recommended properties and checks syntax. Google\'s Rich Results Test is the authority on whether a page is eligible for a rich result.' } },
       { '@type': 'Question', name: 'Why does it say no Google-specific rules for my type?', acceptedAnswer: { '@type': 'Answer', text: 'The type is valid schema.org vocabulary but has no rules built into this tool. Syntax and basic shape are still checked.' } },
       { '@type': 'Question', name: 'Can I paste a whole page\'s HTML?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. The tool extracts every application/ld+json script block and validates each one separately. Microdata and RDFa are not read.' } },
-      { '@type': 'Question', name: 'Does this tool store or send my data anywhere?', acceptedAnswer: { '@type': 'Answer', text: 'No. The markup is parsed in your browser with JavaScript. Nothing is uploaded, logged or stored on any server, including ours.' } },
-      { '@type': 'Question', name: 'Is there a free schema markup validator?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. This one is free, needs no signup and runs in your browser, so your markup is not uploaded.' } },
+      { '@type': 'Question', name: "Can I enter a link instead of pasting the HTML?", acceptedAnswer: { '@type': 'Answer', text: "Yes. Enter the page address and press Check page. The tool downloads that one public page and runs the same check. If a site refuses automated visits, or builds its content with JavaScript, open the page in your browser and paste the HTML instead." } },
+      { '@type': 'Question', name: 'Does this tool store or send my data anywhere?', acceptedAnswer: { '@type': 'Answer', text: 'It depends on how you use it. HTML or text you paste is analysed in your browser and nothing is uploaded. If you enter a link, our server downloads that one public page for you and passes it to your browser. We do not store the page or the address, but like any request to our site it appears in our hosting provider logs.' } },
+      { '@type': 'Question', name: 'Is there a free schema markup validator?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. This one is free, needs no signup and runs in your browser, so markup you paste is not uploaded.' } },
       { '@type': 'Question', name: 'Does valid schema guarantee a rich result?', acceptedAnswer: { '@type': 'Answer', text: 'No. Google decides what to show, and eligibility depends on the markup matching the visible page, the page being indexed and, for some features, the site itself.' } }
     ]
   }) %>
@@ -292,6 +299,7 @@
   }
 
   $('sv-input').addEventListener('input', run);
+  PageFetch.attach({ input: 'sv-page', button: 'sv-fetch', note: 'sv-note', fill: function (r) { PageFetch.set('sv-input', r.html); } });
   $('sv-copy').addEventListener('click', function () {
     if (!text) return;
     var b = $('sv-copy');

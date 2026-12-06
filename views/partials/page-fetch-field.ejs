@@ -1,0 +1,8 @@
+<div>
+  <label for="<%= id %>-page"><%= typeof label !== 'undefined' ? label : 'Page address' %></label>
+  <div class="dl-urlrow">
+    <input type="text" id="<%= id %>-page" placeholder="https://example.com/blog/article" autocomplete="off" inputmode="url">
+    <button type="button" class="btn btn-primary" id="<%= id %>-fetch">Check page</button>
+  </div>
+  <p id="<%= id %>-note" class="dl-fetch-note" role="status" aria-live="polite"><%= typeof hint !== 'undefined' ? hint : 'Paste a link and press Check page, or paste the page HTML below.' %></p>
+</div>
