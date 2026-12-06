@@ -638,7 +638,7 @@ app.get('/tools/content-brief-generator', (req, res) => {
 app.get('/tools/dofollow-link-checker', (req, res) => {
   res.render('pages/dofollow-link-checker', {
     title: "Free Dofollow Link Checker for Any Page's HTML | Contomatix",
-    description: 'Paste a page HTML and see every link marked followed, nofollow, sponsored or ugc, internal or external. Catches page-level nofollow. Free, no signup.',
+    description: 'Paste a page HTML to see every link marked followed, nofollow, sponsored or ugc, plus a verdict on whether the page is worth a backlink. Free.',
     pageClass: 'page-tool'
   });
 });

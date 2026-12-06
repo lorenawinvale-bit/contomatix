@@ -159,7 +159,7 @@ module.exports = [
   {
     slug: 'dofollow-link-checker',
     title: 'Dofollow Link Checker',
-    summary: 'Paste a page HTML and see every link marked followed, nofollow, sponsored or ugc, internal or external, including page-level nofollow.'
+    summary: 'Paste a page HTML and see every link marked followed, nofollow, sponsored or ugc, plus a verdict on whether the page is worth a backlink.'
   },
   {
     slug: 'log-file-analyzer',
