@@ -67,6 +67,11 @@ function withPhotoCheck(member) {
 }
 
 const app = express();
+
+// WebP twin of an image, if it is on disk; otherwise the original path.
+const _webp = {};
+app.locals.webpOf = src => (src in _webp) ? _webp[src] : (_webp[src] = fs.existsSync(path.join(__dirname, 'public', src.replace(/\.(png|jpe?g)$/i, '.webp'))) ? src.replace(/\.(png|jpe?g)$/i, '.webp') : src);
+
 const PORT = process.env.PORT || 3000;
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -266,12 +271,21 @@ function selfCheck(title, description) {
 // additive/descriptive, doesn't change what's crawled or indexed.
 app.get('/llms.txt', (req, res) => {
   const serviceLines = services.map(s => `- [${s.title}](${site.baseUrl}/services/${s.slug}): ${s.summary}`).join('\n');
+  const toolLines = require('./data/tools').map(t => '- [' + t.title + '](' + site.baseUrl + '/tools/' + t.slug + '): ' + t.summary).join('\n');
+  const guides = ['check-backlinks-of-website', 'ahrefs-domain-rating-drop', 'keyword-mapping', 'backlinks-example', '301-redirect-not-working', 'answer-engine-optimization-aeo-guide-2026', 'how-duckduckgo-ai-search-works-2026'];
+  const guideLines = blogStore.getPublished().filter(p => guides.includes(p.slug)).map(p => '- [' + p.title + '](' + site.baseUrl + '/blog/' + p.slug + '): ' + p.excerpt).join('\n');
   res.type('text/plain').send(`# Contomatix
 
 > Contomatix is a white-hat link building and SEO agency. We help brands grow organic traffic through link building, guest posting, on-page SEO, off-page SEO, and keyword research.
 
 ## Services
 ${serviceLines}
+
+## Free SEO tools
+${toolLines}
+
+## Guides
+${guideLines}
 
 ## Company
 - [About](${site.baseUrl}/about)
@@ -583,7 +597,7 @@ app.get('/tools/anchor-text-checker', (req, res) => {
 app.get('/tools/outbound-link-checker', (req, res) => {
   res.render('pages/outbound-link-checker', {
     title: 'Free Outbound Link Checker: List External Links | Contomatix',
-    description: 'Paste a link or page HTML and list every external link grouped by domain, with nofollow, sponsored and ugc status and flags for insecure and shortened links. Free.',
+    description: 'Paste a link or page HTML and list every external link grouped by domain, with nofollow, sponsored and ugc status, and flags insecure or short links. Free.',
     pageClass: 'page-tool'
   });
 });
@@ -663,7 +677,7 @@ app.get('/tools/redirect-mapper', (req, res) => {
 app.get('/tools/canonical-tag-checker', (req, res) => {
   res.render('pages/canonical-tag-checker', {
     title: 'Free Canonical Tag Checker: Find Errors | Contomatix',
-    description: 'Enter a page URL (or paste its HTML source) to find missing, duplicate, relative or misplaced canonical tags and compare them with the page URL. Free, no signup.',
+    description: 'Enter a page URL (or paste its HTML source) to find missing, duplicate, relative or misplaced canonical tags and compare them with the URL. Free, no signup.',
     pageClass: 'page-tool'
   });
 });

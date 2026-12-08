@@ -97,7 +97,7 @@
     <div class="latest-guides-grid gx">
       <% latestPosts.forEach(function (p, gi) { var c = gpal[p.category] || gpal['Link Building']; %>
         <a class="gx-card gx-pro<%= gi === 0 ? ' gx-feat' : '' %>" href="/blog/<%= p.slug %>" style="--c:<%= c[0] %>;--i:<%= gi %>">
-          <div class="gx-img"><img src="<%= p.image %>" alt="<%= p.title %>" loading="lazy" decoding="async"></div>
+          <div class="gx-img"><img src="<%= p.image %>" alt="<%= p.title %>" width="1200" height="630" loading="lazy" decoding="async"></div>
           <div class="gx-body">
             <div class="gx-meta"><span class="gx-cat"><%= p.category %></span><span><%= p.date %></span></div>
             <h3><%= p.title %></h3>
