@@ -215,7 +215,7 @@ app.use((req, res, next) => {
 
 function sitemapUrls() {
   const today = new Date().toISOString().slice(0, 10);
-  const staticPaths = ['/', '/about', '/team', '/contact', '/blog', '/services', '/privacy-policy', '/terms', '/tools', '/tools/llms-txt-generator', '/tools/schema-markup-generator', '/tools/serp-snippet-preview', '/tools/readability-checker', '/tools/robots-txt-generator', '/tools/utm-builder', '/tools/og-preview-generator', '/tools/meta-tag-generator', '/tools/sitemap-generator', '/tools/hreflang-generator', '/tools/sitemap-validator', '/tools/hreflang-sitemap-validator', '/tools/slug-generator', '/tools/heading-checker', '/tools/geo-grid-rank-planner', '/tools/seo-proposal-generator', '/tools/internal-link-checker', '/tools/keyword-mapping-tool', '/tools/canonical-tag-checker', '/tools/redirect-mapper', '/tools/sitemap-url-extractor', '/tools/robots-txt-tester', '/tools/dofollow-link-checker', '/tools/technical-seo-audit-tool', '/tools/seo-report-generator', '/tools/outreach-email-generator', '/tools/html-sitemap-generator', '/tools/link-building-cost-calculator', '/tools/sitemap-finder', '/tools/content-marketing-roi-calculator', '/tools/link-prospect-scorer', '/tools/anchor-text-checker', '/tools/outbound-link-checker', '/tools/backlink-monitor-tool', '/tools/link-building-management-tool', '/tools/log-file-analyzer', '/tools/keyword-grouping-tool', '/tools/meta-description-checker', '/tools/content-brief-generator', '/tools/schema-markup-validator', '/tools/llm-seo-checker', '/tools/invoice-generator'];
+  const staticPaths = ['/', '/about', '/team', '/contact', '/blog', '/services', '/privacy-policy', '/terms', '/tools', '/tools/llms-txt-generator', '/tools/schema-markup-generator', '/tools/serp-snippet-preview', '/tools/readability-checker', '/tools/robots-txt-generator', '/tools/utm-builder', '/tools/og-preview-generator', '/tools/meta-tag-generator', '/tools/sitemap-generator', '/tools/hreflang-generator', '/tools/sitemap-validator', '/tools/hreflang-sitemap-validator', '/tools/slug-generator', '/tools/heading-checker', '/tools/geo-grid-rank-planner', '/tools/seo-proposal-generator', '/tools/internal-link-checker', '/tools/keyword-mapping-tool', '/tools/canonical-tag-checker', '/tools/redirect-mapper', '/tools/sitemap-url-extractor', '/tools/robots-txt-tester', '/tools/dofollow-link-checker', '/tools/domain-rating-checker', '/tools/technical-seo-audit-tool', '/tools/seo-report-generator', '/tools/outreach-email-generator', '/tools/html-sitemap-generator', '/tools/link-building-cost-calculator', '/tools/sitemap-finder', '/tools/content-marketing-roi-calculator', '/tools/link-prospect-scorer', '/tools/anchor-text-checker', '/tools/outbound-link-checker', '/tools/backlink-monitor-tool', '/tools/link-building-management-tool', '/tools/log-file-analyzer', '/tools/keyword-grouping-tool', '/tools/meta-description-checker', '/tools/content-brief-generator', '/tools/schema-markup-validator', '/tools/llm-seo-checker', '/tools/invoice-generator'];
   const urls = [
     ...staticPaths.map(u => ({ loc: u, lastmod: today })),
     ...services.map(s => ({ loc: `/services/${s.slug}`, lastmod: today })),
@@ -658,6 +658,14 @@ app.get('/tools/dofollow-link-checker', (req, res) => {
   });
 });
 
+app.get('/tools/domain-rating-checker', (req, res) => {
+  res.render('pages/domain-rating-checker', {
+    title: 'Free Domain Rating Checker: DR4 and DR3 | Contomatix',
+    description: 'Free domain rating checker: see the Ahrefs DR4 and DR3 of up to 10 websites at once, online and in bulk. No signup. Domain Rating by Ahrefs.',
+    pageClass: 'page-tool'
+  });
+});
+
 app.get('/tools/sitemap-url-extractor', (req, res) => {
   res.render('pages/sitemap-url-extractor', {
     title: 'Free Sitemap URL Extractor: List All URLs | Contomatix',
@@ -909,6 +917,30 @@ app.post('/api/fetch-page', fetchBurstLimit, fetchHourLimit, async (req, res) =>
     const known = e instanceof FetchError;
     res.status(known && e.code === 'invalid_url' ? 400 : 200).json({ ok: false, code: known ? e.code : 'unreachable', error: known ? e.message + (e.code === 'invalid_url' || e.code === 'blocked' ? '' : ' Paste the page HTML below instead.') : 'The page could not be checked. Paste its HTML below instead.' });
   } finally { activeFetches--; }
+});
+
+// ---------- Domain rating checker: asks Ahrefs' free Domain Rating API for the few domains a visitor typed ----------
+// Same guard style as /api/fetch-page: POST only, same-origin browsers only, per-IP limits. The key never leaves the server;
+// lib/domainRating.js adds a cache and a site-wide cap on calls to Ahrefs.
+const { checkDomains, DrError } = require('./lib/domainRating');
+const drTooMany = (req, res) => res.status(429).json({ ok: false, error: 'Too many checks from your connection. Wait a few minutes and try again.' });
+const drBurstLimit = rateLimit({ windowMs: 60 * 1000, limit: 8, standardHeaders: true, legacyHeaders: false, handler: drTooMany });
+const drHourLimit = rateLimit({ windowMs: 60 * 60 * 1000, limit: 60, standardHeaders: true, legacyHeaders: false, handler: drTooMany });
+app.post('/api/domain-rating', drBurstLimit, drHourLimit, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const origin = req.get('origin');
+  if (origin) { let same = false; try { same = new URL(origin).host.replace(/^www\./, '') === String(req.get('host') || '').replace(/^www\./, ''); } catch (e) { same = false; } if (!same) return res.status(403).json({ ok: false, error: 'Not allowed from this site.' }); }
+  const body = req.body || {};
+  const raw = typeof body.domains === 'string' || Array.isArray(body.domains) ? body.domains : '';
+  const versions = Array.isArray(body.versions) ? body.versions : ['dr4', 'dr3'];
+  try {
+    const r = await checkDomains(raw, versions);
+    res.json({ ok: true, versions: r.versions, results: r.results, tooMany: r.tooMany, max: r.max });
+  } catch (e) {
+    if (!(e instanceof DrError)) return res.status(500).json({ ok: false, error: 'Something went wrong. Try again in a moment.' });
+    const status = e.code === 'empty' || e.code === 'invalid' ? 400 : e.code === 'busy' ? 429 : 503;
+    res.status(status).json({ ok: false, code: e.code, error: e.message });
+  }
 });
 
 app.post('/contact', async (req, res) => {

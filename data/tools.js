@@ -162,6 +162,11 @@ module.exports = [
     summary: 'Paste a link or page HTML and see every link marked followed, nofollow, sponsored or ugc, plus a verdict on whether the page is worth a backlink.'
   },
   {
+    slug: 'domain-rating-checker',
+    title: 'Domain Rating Checker',
+    summary: 'Check the Ahrefs Domain Rating of up to 10 sites at once and compare DR4 with DR3, with a plain note on what each score does and does not tell you.'
+  },
+  {
     slug: 'log-file-analyzer',
     title: 'Log File Analyzer',
     summary: 'Paste or open an Apache or Nginx access log and see which URLs Googlebot and other crawlers request, with status code counts and problem URLs.'

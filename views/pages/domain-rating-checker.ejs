@@ -1,0 +1,372 @@
+<%
+var faqs = [
+  [
+    "What is Domain Rating?",
+    "Domain Rating (DR) is a score from 0 to 100 that Ahrefs gives a website. It is based on how many different websites link to it and how strong those linking sites are. Ahrefs says it does not take traffic, spam or the age of the site into account. It is an Ahrefs metric, not a Google one."
+  ],
+  [
+    "How is Domain Rating calculated?",
+    "Ahrefs does not publish the full formula. It says the score comes from the number and strength of the sites linking to a domain. A linking site shares its strength among all the domains it links to, only followed links count, and the scale is logarithmic, so each extra point is harder to earn than the last."
+  ],
+  [
+    "What is a good Domain Rating?",
+    "There is no fixed number, because DR is relative. Compare your score with the sites that rank for your keyword in your country. A DR of 30 can be strong for a local service business and weak for a software review site."
+  ],
+  [
+    "Is a DR of 69 good?",
+    "It can be, but only against a benchmark. If the businesses ranking for your keyword sit around 40 to 60, a 69 is ahead. If they sit above 80, it is behind. Paste your domain and the top five real businesses into this tool and compare."
+  ],
+  [
+    "What is the difference between DR4 and DR3?",
+    "DR3 is the older calculation and DR4 is the newer one that Ahrefs moved into its standard interface on 1 December 2026. DR4 gives more weight to links from sites with search traffic, scores subdomains on their own and scores spam-labelled domains lower. The same site can have a different number in each."
+  ],
+  [
+    "Is Domain Rating the same as Domain Authority?",
+    "No. Domain Rating comes from Ahrefs and Domain Authority comes from Moz. Each uses a different link index and formula, so the same site can score differently in each. Neither is a Google ranking factor."
+  ],
+  [
+    "Does Google use Domain Rating?",
+    "No. Google has no Domain Rating and does not use scores from tool companies. DR is a rough way to compare how strong two sites look from the outside, based on links alone."
+  ],
+  [
+    "How do I increase my Domain Rating?",
+    "Ahrefs says the way to raise it is to earn followed links from more unique referring domains. Links from relevant sites that rank and get traffic carry the most weight under DR4. Recover lost links first, then look at the sites that link to your competitors but not to you."
+  ],
+  [
+    "Why did my Domain Rating drop?",
+    "Check DR3 and DR4 for the same host. If only DR4 is lower, the new model explains it. If DR3 fell too, look for lost followed links, links that became nofollow, or linking sites that lost rating. Because DR is relative, other sites gaining links can also push yours down."
+  ],
+  [
+    "Can I check the Domain Rating of a subdomain?",
+    "Yes, type the exact subdomain, for example blog.example.com. Under DR4 subdomains have their own scores, so the result can differ a lot from the root domain. The tool removes only \"www.\" and keeps any other subdomain."
+  ],
+  [
+    "Why does a domain show a DR of 0?",
+    "Ahrefs returns 0 for a name it has no links for. In our test a domain name that does not exist came back as 0 in both DR4 and DR3. A brand new site, a mistyped name, or a subdomain under DR4 can show 0 too. Check the spelling, then check the root domain and the exact subdomain separately."
+  ],
+  [
+    "How many domains can I check at once?",
+    "Up to 10 per check, which makes this a free bulk domain rating checker for short lists. Each connection has a limit on checks per minute and per hour to keep the tool free for everyone."
+  ],
+  [
+    "How often is Domain Rating updated?",
+    "We did not find a published update schedule in the Ahrefs documents we read, so we do not state one. This tool reuses a score for up to six hours. To track changes, check the same hosts on the same day each month and keep the CSV."
+  ],
+  [
+    "Does this tool store or send my data anywhere?",
+    "The domain names you enter are sent to our server and from there to Ahrefs, which returns the score. We keep each score in memory for a few hours so repeat checks are quick, and we do not store the list you typed. Like any request to our site, it appears in our hosting provider logs."
+  ],
+  [
+    "Is Contomatix connected to Ahrefs?",
+    "No. Scores come from the free Domain Rating service that Ahrefs offers to the public, and we show the credit it asks for. Ahrefs does not endorse this tool."
+  ]
+];
+%>
+<section class="page-hero">
+  <div id="ambient-canvas" class="ambient-canvas"></div>
+  <div class="container page-hero-inner">
+    <span class="eyebrow">Free Tool</span>
+    <h1>Free Domain Rating Checker: Compare DR4 and DR3</h1>
+    <p>Enter up to 10 websites and see the Ahrefs <strong>Domain Rating</strong> of each, in both the newer DR4 and the older DR3. No signup. Use it to size up a link prospect, compare competitors, or find out why your own score moved.</p>
+  </div>
+</section>
+
+<style>
+.dr-bar{display:block;height:8px;border-radius:99px;background:#E7ECF3;overflow:hidden;min-width:48px}
+.dr-bar i{display:block;height:100%;background:#0B807C;border-radius:99px}
+.dr-bar.dr3 i{background:#94A3B8}
+.dr-table{width:100%;border-collapse:collapse;font-size:.9rem}
+.dr-table th,.dr-table td{padding:10px 5px;text-align:left;border-bottom:1px solid #E7ECF3;vertical-align:middle}
+.dr-table th{font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:#64748B;font-weight:700}
+.dr-table td.num{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.dr-table td.dom{overflow-wrap:anywhere;font-weight:600;min-width:132px}
+.dr-muted{color:#64748B;font-weight:500}
+.dr-note{margin:12px 0 0;font-size:.9rem;color:#475569}
+.dr-attr{margin:14px 0 0;font-size:.9rem;font-weight:600}
+.dr-attr a{color:#0B7F7B;text-decoration:underline}
+.dr-err{color:#B42318;font-weight:600}
+.dr-choice{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.contact-form .dr-choice label{display:inline-flex;flex-direction:row;align-items:center;gap:8px;font-weight:600;margin:0}.dr-choice input{width:auto;margin:0}
+</style>
+
+<section>
+  <div class="container contact-grid llms-tool-grid">
+    <div>
+      <form class="contact-form llms-form" id="dr-form" onsubmit="return false;" aria-label="Domain rating checker form">
+        <div>
+          <label for="dr-domains">Domains to check (one per line, up to 10)</label>
+          <textarea id="dr-domains" style="min-height: 190px;" placeholder="example.com&#10;another-site.org&#10;https://www.third-site.net/blog/"></textarea>
+          <p class="dl-fetch-note" id="dr-hint">Page addresses are cut down to the host name. Paste a list from a sheet if you like.</p>
+        </div>
+        <div>
+          <label>Show</label>
+          <div class="dr-choice" role="radiogroup" aria-label="Which Domain Rating version">
+            <label><input type="radio" name="dr-ver" value="both" checked> DR4 and DR3</label>
+            <label><input type="radio" name="dr-ver" value="dr4"> DR4 only</label>
+            <label><input type="radio" name="dr-ver" value="dr3"> DR3 only</label>
+          </div>
+        </div>
+        <div>
+          <button type="button" class="btn btn-primary" id="dr-go">Check domain rating</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="contact-info-card llms-preview-card">
+      <div class="llms-preview-head">
+        <strong>Domain rating report</strong>
+        <span id="dr-status" class="llms-status" role="status" aria-live="polite">Waiting for input</span>
+      </div>
+      <div id="dr-out" style="min-height:120px"><p class="dr-note">Enter one or more domains and press Check domain rating.</p></div>
+      <p class="dr-attr"><em>Domain Rating by</em> <a href="https://ahrefs.com/" target="_blank" rel="noopener">Ahrefs</a></p>
+      <div class="llms-actions" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="dr-copy" disabled>Copy as CSV</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tool-how">
+  <div class="container">
+    <div class="section-head centered">
+      <span class="eyebrow">How it works</span>
+      <h2>Check the domain rating of any site in three steps</h2>
+    </div>
+    <div class="tool-steps">
+      <div class="process-step"><span class="step-num">01</span><h3>List the sites</h3><p>Type or paste up to 10 domains, one per line. Full page addresses are fine, the tool keeps only the host name.</p></div>
+      <div class="process-step"><span class="step-num">02</span><h3>We ask Ahrefs</h3><p>Our server asks Ahrefs for the Domain Rating of each name, in DR4, DR3 or both. Scores we asked for in the last few hours are reused.</p></div>
+      <div class="process-step"><span class="step-num">03</span><h3>Compare the scores</h3><p>Read the table, see how far DR4 sits from DR3, and copy the result as CSV for your sheet.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container llms-explainer">
+
+    <div class="answer-box" style="background:#F1F8F7;border:1px solid #CFE6E3;border-radius:14px;padding:18px 20px;margin:0 0 28px;">
+      <p style="margin:0 0 8px;"><strong>Quick answer:</strong> A domain rating checker shows the Ahrefs Domain Rating of a website, a score from 0 to 100 that rates the strength of its backlink profile against other sites. This free tool reads DR4 and DR3 for up to 10 domains at once, so you can compare competitors, vet link prospects and see whether a fall in your score came from lost links or from Ahrefs' new model.</p>
+      <p style="margin:0;font-size:.9rem;color:#475569;">Last updated 15 December 2026. Scores are <em>Domain Rating by</em> <a href="https://ahrefs.com/" target="_blank" rel="noopener">Ahrefs</a>.</p>
+    </div>
+
+    <h2>What Is Domain Rating? What Does Domain Rating Mean?</h2>
+    <p>Domain Rating, or DR, is a score from 0 to 100 that Ahrefs gives every website it knows about. It is based on how many different websites link to a domain and how strong those linking sites are. Ahrefs says the score ignores traffic, spam and the age of the site. It is a measure of links, and nothing else.</p>
+    <ul class="service-points">
+      <li><strong>It is an Ahrefs score, not a Google one.</strong> Google has no Domain Rating and does not use scores from tool companies. Use DR as a quick outside view, not as a ranking promise.</li>
+      <li><strong>It is relative.</strong> The score compares a site with the other sites in Ahrefs' database, so it can move when other sites gain links even if yours did not change.</li>
+      <li><strong>It belongs to the whole host.</strong> It does not rate a single page. A weak page on a strong domain still has to earn its own rankings.</li>
+      <li><strong>It is not the same as URL Rating.</strong> UR is the page-level cousin. This tool reports the domain score only.</li>
+    </ul>
+
+    <h2>How Is Domain Rating Calculated?</h2>
+    <p>Ahrefs does not publish the full formula, but it explains the rules that matter most. Three of them explain most surprises:</p>
+    <ul class="service-points">
+      <li><strong>A linking site shares its strength.</strong> Its own rating is split among all the domains it links to. Ahrefs notes that a DR 26 site linking to five domains can pass more than a DR 73 site linking to 5,000.</li>
+      <li><strong>Only followed links count.</strong> Nofollow links can bring visitors, but they do not raise DR. You can check how a link is marked with our <a href="/tools/dofollow-link-checker">dofollow link checker</a>.</li>
+      <li><strong>The scale is logarithmic.</strong> Going from 84 to 85 is much harder than going from 54 to 55, so the same number of new links lifts a small site more than a large one.</li>
+    </ul>
+
+    <h2>What Is a Good Domain Rating? Is DR 69 Good?</h2>
+    <p>There is no fixed good number. Ahrefs itself calls DR relative. A DR of 30 can be strong for a local plumber and weak for a software review site, and a DR of 69 can be modest in a niche where the top results sit above 80. The useful question is how your score compares with the sites that already rank for your keyword.</p>
+    <p>A simple way to answer it with this tool: search your main keyword, take the top five results that are real businesses (not directories or forums), paste their domains here with your own, and read the table. If your score sits within a few points of theirs, DR is not what holds you back. If you are far below, the gap in referring sites is worth a plan, but it is one input among relevance, content and traffic.</p>
+
+    <h2>DR4 vs DR3: What Changed in the Domain Rating Score</h2>
+    <p>Ahrefs published a preview of a new calculation, DR4, on 5 November 2026 and moved it into its standard interface on 1 December. The older version is still called DR3. According to Ahrefs' announcement, DR4 changes the score in four ways:</p>
+    <ul class="service-points">
+      <li><strong>A smaller pool of influential sites.</strong> The number of sites with a DR4 rating is around half of those with DR3.</li>
+      <li><strong>Search traffic carries weight.</strong> Links from sites that Ahrefs estimates get organic traffic count for more.</li>
+      <li><strong>Subdomains get their own score.</strong> They no longer borrow the rating of the root domain, so a blog subdomain and the main site can differ a lot.</li>
+      <li><strong>Spam-labelled domains score lower.</strong> Sites with a DR3 between 30 and 70 saw the biggest falls, a median of about 15 to 20 points.</li>
+    </ul>
+    <p>This is why the tool shows both numbers. If you saved a score before December, compare it with DR3 today and DR4 today for the same host. The gap between your saved score and DR3 is what happened to your links. The gap between DR3 and DR4 is the effect of the new model. Our guide to the <a href="/blog/ahrefs-domain-rating-drop">Ahrefs domain rating drop</a> walks through this with a worked example. Most other checkers show one number and do not say which version it is, so a score from them may not match what you see here.</p>
+
+    <h2>Domain Rating vs Domain Authority: Is DR the Same as Moz Rank?</h2>
+    <p>No. Domain Rating comes from Ahrefs. Domain Authority comes from Moz, and other companies publish their own scores as well. Each is built from a different link index and a different formula, so the same site can have a DR of 45 and a DA of 38 on the same day. Neither is a Google signal. Pick one score, use it for every site on your list, and compare like with like. Our piece on <a href="/blog/high-authority-backlinks">high authority backlinks</a> shows how little Google's own documents say about these scores, and our <a href="/blog/backlink-analysis-tools-2026">backlink analysis tools guide</a> compares the tools behind them.</p>
+
+    <h2>How to Check Domain Rating: Free, Online and in Bulk</h2>
+    <p>To check a domain rating, type or paste the domain into the box above, choose DR4, DR3 or both, and press the button. You can paste up to 10 sites at once, one per line, which makes this a free bulk domain rating checker for short lists. Full addresses are accepted, the tool keeps only the host name. When the report appears you can copy it as a CSV for your spreadsheet.</p>
+    <p>If you need to do this for a long list, run it in batches of 10 or use the free Domain Rating API that Ahrefs offers with a free account key. We cover how that API returns DR3 and DR4 in the drop guide above.</p>
+
+    <h2>Why Does a Domain Show a Domain Rating of 0? Subdomains, New Sites and Typos</h2>
+    <p>When Ahrefs has no links for a name it returns 0, not a blank, so a 0 can mean several different things. In our own test a domain that does not exist came back as 0 in both DR4 and DR3. Here is what each case usually means:</p>
+    <ul class="service-points">
+      <li><strong>A new site with few or no links</strong> usually shows 0 or a very low number until sites start linking to it.</li>
+      <li><strong>A subdomain</strong> can now have a rating of its own under DR4. Check the exact host you care about, such as <code>blog.example.com</code>, and write it down separately from <code>example.com</code>. This tool strips only "www.", it does not turn a subdomain into the root domain.</li>
+      <li><strong>A typo or a domain that does not exist</strong> shows 0. Check the spelling before you read anything into it.</li>
+      <li><strong>A subdomain that used to borrow the root score</strong> can show 0 under DR4 while DR3 still shows a number, because DR4 scores subdomains on their own.</li>
+    </ul>
+
+    <h2>How to Increase Domain Rating</h2>
+    <p>Ahrefs says the only way to raise DR is to earn links from more unique referring domains. In practice that means four things, in this order:</p>
+    <ul class="service-points">
+      <li><strong>Earn followed links from relevant sites that rank and get traffic.</strong> Under DR4 these carry more weight, and a handful of good ones beats dozens of weak ones.</li>
+      <li><strong>Win links from sites that link to few others.</strong> A page that links to five sites passes more to each than a page that links to five thousand.</li>
+      <li><strong>Fix lost links.</strong> Find lost referring domains and ask for the link back, or reclaim it, before building new ones. See our guide to <a href="/blog/check-backlinks-of-website">checking the backlinks of a website</a>.</li>
+      <li><strong>Look at who links to your competitors but not to you.</strong> Our guide to <a href="/blog/how-to-find-competitor-backlinks-2026">finding competitor backlinks</a> shows how, and our <a href="/services/link-building">link building service</a> does it by hand if you would rather not.</li>
+    </ul>
+    <p>There is no quick trick and no safe fast route. Cheap followed links sold in bulk are the quickest way to pay for links that do nothing.</p>
+
+    <h2>Why Did My Domain Rating Drop?</h2>
+    <p>Run both versions for the same host. If DR3 is unchanged and DR4 is lower, the new model explains it. If DR3 fell too, look for lost followed links, links that turned nofollow, or linking sites that lost rating themselves. Other sites gaining links can also push you down, because the score is relative. A drop in DR is not a drop in Google rankings by itself, so check Search Console before you change anything. The full test is in our <a href="/blog/ahrefs-domain-rating-drop">domain rating drop guide</a>.</p>
+
+    <h2>How Often Is Domain Rating Updated? How to Track DR Over Time</h2>
+    <p>We did not find a published update schedule in the Ahrefs documents we read, so we do not state one. This tool keeps each score for up to six hours, so a repeat check inside that time shows the same number. To track DR over time, check the same hosts on the same day each month, copy the CSV, and keep a dated sheet. Add competitors to the same list. A one-point wobble is normal. A move of five or more, in either direction, is worth a look at your links. Remember that scores before December were DR3, so log the version.</p>
+
+    <h2>Does Domain Rating Matter for AI Search and Google Rankings?</h2>
+    <p>Not directly. Google has said nothing that makes DR a ranking factor, and Ahrefs' own correlation studies show a link to rankings, not proof of cause. We have not seen published evidence that DR predicts whether an AI answer cites a site. Treat it as a way to compare link profiles, then judge pages on what they actually say, who reads them and whether they are cited. For our view on that side, see our guide to <a href="/blog/what-is-ai-visibility-2026">AI visibility</a>.</p>
+
+    <h2>How to Use a Domain Rating Checker for Link Building</h2>
+    <p>Use the score to sort a list, not to make the decision. A sensible order is relevance first, then real traffic and an honest look at the page, and only then the score. A site with a high rating that links to anything for a fee is worth less than a smaller site your buyers read. When you have a page in mind, run it through the <a href="/tools/dofollow-link-checker">dofollow link checker</a> to see how its links are marked and whether it is worth a backlink, and turn your checks into a pursue, hold or skip decision with the <a href="/tools/link-prospect-scorer">link prospect scorer</a>.</p>
+    <p>The score is also a handy way to compare your own site with the ones you compete with and see roughly how big the link gap is. Do not remove or disavow links only because a third-party score fell, the Google disavow tool affects how Google treats links, not how Ahrefs scores them. Our <a href="/blog/google-disavow-backlinks">disavow guide</a> explains when it is worth using.</p>
+
+    <h2>Related Questions About Domain Rating Checkers</h2>
+    <h3>Domain Rating Checker Free: Is It Really Free?</h3>
+    <p>Yes. There is no signup, and you can come back as often as you like, apart from the per-minute and per-hour limits that keep it available to everyone. The scores come from the free Domain Rating service Ahrefs offers to the public.</p>
+    <h3>Ahrefs Domain Rating Checker: Is This the Official One?</h3>
+    <p>No. Ahrefs has its own website authority checker. This tool reads the same Domain Rating from Ahrefs' public service and adds bulk input, a DR4 vs DR3 comparison and a CSV copy. We are not connected to Ahrefs and it does not endorse this tool.</p>
+    <h3>Website Domain Rating Checker for Competitors</h3>
+    <p>Enter your own domain and the sites you compete with in one list. The table puts the scores side by side, so you can see who is ahead and by how much. A competitor's score only reflects its links, not how well it serves searchers.</p>
+    <h3>Domain Rating Score Checker: Can I Check a Page or a URL?</h3>
+    <p>You can paste a page address, but the tool checks only the host. The score belongs to the domain or subdomain, not to one page.</p>
+    <h3>Domain Rating Checker Online With No Download or Extension</h3>
+    <p>It runs in your browser. Nothing is installed and no account is needed. The domains you type are sent to our server and then to Ahrefs, as described in our privacy policy.</p>
+    <h3>What Does "Domain Rating by Ahrefs" Mean on This Page?</h3>
+    <p>It is the credit Ahrefs asks for whenever its Domain Rating data is shown. It tells you where the number comes from and that the metric belongs to Ahrefs.</p>
+
+    <h2>Domain Rating Checker FAQs</h2>
+    <div class="faq-list" style="margin-top: 22px;">
+      <% faqs.forEach(function (f) { %>
+      <details>
+        <summary><%= f[0] %><span class="faq-icon"></span></summary>
+        <p><%= f[1] %></p>
+      </details>
+      <% }); %>
+    </div>
+
+    <h2>Keep Going: Related Tools and Guides</h2>
+    <div class="tool-related">
+      <a href="/blog/ahrefs-domain-rating-drop"><span>Guide</span><strong>Ahrefs domain rating drop</strong><em>DR4 or lost links? A quick three-number test.</em></a>
+      <a href="/tools/dofollow-link-checker"><span>Tool</span><strong>Dofollow link checker</strong><em>See how a page marks its links and if it is worth a backlink.</em></a>
+      <a href="/tools/link-prospect-scorer"><span>Tool</span><strong>Link prospect scorer</strong><em>Turn your checks into a pursue, hold or skip call.</em></a>
+      <a href="/blog/high-authority-backlinks"><span>Guide</span><strong>High authority backlinks</strong><em>Why DA and DR are not Google's scores.</em></a>
+      <a href="/blog/check-backlinks-of-website"><span>Guide</span><strong>Check backlinks of a website</strong><em>Four free ways to find who links to you.</em></a>
+      <a href="/blog/backlink-analysis-tools-2026"><span>Guide</span><strong>Backlink analysis tools</strong><em>How the tools behind these scores compare.</em></a>
+    </div>
+    <div class="cta-band" style="margin-top: 44px;">
+      <span class="cta-orb cta-orb-1"></span>
+      <span class="cta-orb cta-orb-2"></span>
+      <h2>Want links from sites that are worth it?</h2>
+      <p>Contomatix places links by hand on relevant sites and lets you approve each one first.</p>
+      <div class="cta-actions">
+        <a href="/services/link-building" class="btn btn-primary">See link building</a>
+        <a href="/contact" class="btn btn-glass">Get in touch</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/ld+json">
+  <%- JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Free Domain Rating Checker',
+    url: site.baseUrl + '/tools/domain-rating-checker',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any (browser-based)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: 'Check the Ahrefs Domain Rating of up to 10 websites at once and compare DR4 with DR3. Free, no signup.',
+    datePublished: '2026-12-15',
+    dateModified: '2026-12-15',
+    inLanguage: 'en',
+    isAccessibleForFree: true,
+    featureList: ['Up to 10 domains per check', 'DR4 and DR3 side by side', 'Copy results as CSV', 'No signup'],
+    provider: { '@id': site.baseUrl + '/#organization' }
+  }) %>
+</script>
+
+<script type="application/ld+json">
+  <%- JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: site.baseUrl },
+      { '@type': 'ListItem', position: 2, name: 'Free Tools', item: site.baseUrl + '/tools' },
+      { '@type': 'ListItem', position: 3, name: 'Domain Rating Checker', item: site.baseUrl + '/tools/domain-rating-checker' }
+    ]
+  }) %>
+</script>
+
+<script type="application/ld+json">
+  <%- JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(function (f) { return { '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } }; })
+  }) %>
+</script>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var lastRows = [], lastVersions = [];
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function fmt(n) { return n === null || n === undefined ? null : (Math.round(n * 10) / 10).toFixed(1); }
+  function bar(n, cls) { var b = el('span', 'dr-bar ' + cls), i = el('i'); i.style.width = Math.max(0, Math.min(100, n)) + '%'; b.appendChild(i); return b; }
+  function selected() { var r = document.querySelector('input[name="dr-ver"]:checked'); var v = r ? r.value : 'both'; return v === 'both' ? ['dr4', 'dr3'] : [v]; }
+  function setStatus(t) { $('dr-status').textContent = t; }
+
+  function render(data) {
+    var out = $('dr-out'); out.textContent = '';
+    var vs = data.versions, both = vs.length === 2;
+    var table = el('table', 'dr-table'), thead = el('thead'), hr = el('tr');
+    ['Domain'].concat(vs.map(function (v) { return v.toUpperCase(); })).concat(both ? ['Diff'] : []).forEach(function (h) { hr.appendChild(el('th', '', h)); });
+    thead.appendChild(hr); table.appendChild(thead);
+    var tb = el('tbody');
+    data.results.forEach(function (r) {
+      var tr = el('tr');
+      var d = el('td', 'dom', r.domain || r.input);
+      tr.appendChild(d);
+      if (!r.domain) { var c = el('td', 'dr-err', r.error || 'Not a valid domain name.'); c.colSpan = vs.length + (both ? 1 : 0); tr.appendChild(c); tb.appendChild(tr); return; }
+      vs.forEach(function (v) {
+        var td = el('td'), val = r[v];
+        if (val === null || val === undefined) td.appendChild(el('span', 'dr-muted', 'no score'));
+        else { td.appendChild(el('div', 'num', fmt(val))); td.appendChild(bar(val, v)); }
+        tr.appendChild(td);
+      });
+      if (both) {
+        var td2 = el('td', 'num');
+        if (r.dr4 === null || r.dr3 === null) td2.appendChild(el('span', 'dr-muted', 'n/a'));
+        else { var diff = Math.round((r.dr4 - r.dr3) * 10) / 10; td2.textContent = (diff > 0 ? '+' : '') + diff.toFixed(1); }
+        tr.appendChild(td2);
+      }
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb); out.appendChild(table);
+    if (data.tooMany) out.appendChild(el('p', 'dr-note', 'Only the first ' + data.max + ' domains were checked. Run the rest in a second check.'));
+    if (both) out.appendChild(el('p', 'dr-note', 'Diff is DR4 minus DR3. A negative number means the newer score is lower for that site.'));
+    lastRows = data.results.filter(function (r) { return r.domain; }); lastVersions = vs;
+    $('dr-copy').disabled = !lastRows.length;
+  }
+
+  function showError(msg) { var out = $('dr-out'); out.textContent = ''; out.appendChild(el('p', 'dr-err', msg)); $('dr-copy').disabled = true; setStatus('Could not check'); }
+
+  $('dr-go').addEventListener('click', function () {
+    var text = $('dr-domains').value.trim();
+    if (!text) { showError('Enter at least one domain, for example example.com.'); return; }
+    var btn = $('dr-go'); btn.disabled = true; setStatus('Checking...');
+    fetch('/api/domain-rating', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ domains: text, versions: selected() }) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'The checker sent an unexpected answer. Try again.' }; }); })
+      .then(function (d) { if (!d.ok) showError(d.error || 'The check failed. Try again.'); else { render(d); setStatus(d.results.length + (d.results.length === 1 ? ' domain' : ' domains') + ' checked'); } })
+      .catch(function () { showError('The check could not reach our server. Check your connection and try again.'); })
+      .then(function () { btn.disabled = false; });
+  });
+
+  $('dr-copy').addEventListener('click', function () {
+    var head = ['domain'].concat(lastVersions);
+    var rows = [head.join(',')].concat(lastRows.map(function (r) { return [r.domain].concat(lastVersions.map(function (v) { return r[v] === null || r[v] === undefined ? '' : r[v]; })).join(','); }));
+    rows.push('"Domain Rating by Ahrefs (https://ahrefs.com/)"');
+    var csv = rows.join('\n'), b = $('dr-copy');
+    var done = function () { var t = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = t; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(csv).then(done, function () {}); else { var ta = document.createElement('textarea'); ta.value = csv; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} document.body.removeChild(ta); }
+  });
+})();
+</script>
