@@ -148,8 +148,8 @@ module.exports = [
   },
   {
     slug: 'backlink-monitor-tool',
-    title: 'Backlink Monitor Tool',
-    summary: 'Log your backlinks, check a link is still live by pasting the linking page HTML, and see live rate, referring domains and cost per live link.'
+    title: 'Backlink Management Tool',
+    summary: 'Keep your backlinks in one list, check which are live, lost or nofollow, and export to CSV.'
   },
   {
     slug: 'link-building-management-tool',

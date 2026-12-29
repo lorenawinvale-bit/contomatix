@@ -604,8 +604,8 @@ app.get('/tools/outbound-link-checker', (req, res) => {
 
 app.get('/tools/backlink-monitor-tool', (req, res) => {
   res.render('pages/backlink-monitor-tool', {
-    title: 'Free Backlink Monitor Tool: Log and Check | Contomatix',
-    description: 'Log your backlinks, check a link is still live by pasting the linking page HTML, and see live rate, referring domains and cost per live link. Free.',
+    title: 'Free Backlink Management Tool: Track Lost Links | Contomatix',
+    description: 'Free backlink management tool: keep your links in one list, check which are live, lost or nofollow, and export to CSV. No signup.',
     pageClass: 'page-tool'
   });
 });

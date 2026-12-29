@@ -1,46 +1,112 @@
+<%
+const faqs = [
+  ['What is a backlink management tool?', 'It is software that keeps a record of the links pointing to your site, checks whether each one is still there, and shows what changed. This free one stores your list in your browser and checks the linking pages when you ask it to.'],
+  ['Does this tool find my backlinks automatically?', 'No. It does not crawl the web. Add the links you know about, for example from the Links report in Google Search Console or your outreach sheet, then let the tool check them.'],
+  ['Can it alert me when a backlink is removed?', 'It does not send alerts or run in the background. When you open the page, links not checked for 7 days are rechecked automatically. Links that were live and are now gone are marked lost with the date of the last live check.'],
+  ['How do I track lost backlinks?', 'Keep a list of the links you have, check them on a schedule and compare the result with the last check. A link is lost when the page returns 404 or 410, or loads without your link.'],
+  ['What is the difference between backlink monitoring and backlink management?', 'Monitoring watches whether links are live and how they are marked. Management adds the work around them: how each link was earned, what it cost, what to fix and who to contact.'],
+  ['Where is my data stored?', 'Your list is kept in your browser local storage on this device. When you check a link, the address of the linking page is sent to our server so it can download that page. We do not store the address or your list.'],
+  ['Can I use it for more than one website?', 'Yes. Each row has its own target address, and the summary counts links for each of your domains.'],
+  ['Is this backlink management tool free?', 'Yes. It needs no signup. To keep it fair for everyone, automatic checks are limited to a few per minute and 40 per hour from one connection.']
+];
+%>
 <section class="page-hero">
   <div id="ambient-canvas" class="ambient-canvas"></div>
   <div class="container page-hero-inner">
     <span class="eyebrow">Free Tool</span>
-    <h1>Free Backlink Monitor Tool: Log Links and Check They Are Live</h1>
-    <p>Keep a simple log of every backlink you earn, place or pay for. Paste a linking page's HTML to confirm your link is still there and read its rel attribute, and get live rate, referring domains and cost per live link. Your log stays in your browser: nothing is uploaded.</p>
+    <h1>Free Backlink Management Tool: Track Live, Lost and Changed Links</h1>
+    <p>Upload your Search Console links file and every linking page is checked for you: still live, turned nofollow or gone. No signup, and your list stays in your browser.</p>
   </div>
 </section>
 
-<section>
+<style>
+  .bm-tool .llms-preview-card { position: static; }
+  .gs-tiles { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #dadce0; border-radius: 8px; overflow: hidden; }
+  .gs-tile { background: var(--c); color: #fff; border: 0; padding: 16px 18px; text-align: left; cursor: pointer; font: inherit; }
+  .gs-tile span { display: block; font-size: 0.85rem; }
+  .gs-tile strong { display: block; font-size: 2.1rem; font-weight: 500; line-height: 1.3; color: inherit; }
+  .gs-tile[aria-pressed="false"] { background: #fff; color: #3c4043; box-shadow: inset 0 3px 0 var(--c); }
+  .gs-detail { font-size: 0.86rem; color: #5f6368; margin: 10px 2px 14px; }
+  .gs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .gs-box { border: 1px solid #dadce0; border-radius: 8px; padding: 14px 16px; min-width: 0; background: #fff; }
+  .bm-tool .gs-box h3 { margin: 0 0 8px; padding: 0; font-size: 1rem; font-weight: 500; color: #202124; }
+  .gs-box table { margin: 0; border: 0; background: none; width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.86rem; }
+  .gs-box td, .gs-box th { border: 0; background: none; padding: 8px 0; border-bottom: 1px solid #e8eaed; text-align: left; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gs-box th { color: #5f6368; font-size: 0.78rem; }
+  .gs-box td:last-child, .gs-box th:last-child { text-align: right; width: 56px; }
+  @media (max-width: 760px) { .gs-tiles { grid-template-columns: repeat(2, 1fr); } .gs-grid { grid-template-columns: 1fr; } }
+  #bm-table th { white-space: nowrap; padding-right: 8px; }
+  #bm-site { padding: 14px 16px; border: 1px solid #e7e2d8; border-radius: 12px; font: inherit; }
+  .content-table th, .content-table td { padding: 8px 14px; border-bottom: 1px solid #e7e2d8; vertical-align: top; }
+</style>
+<section class="bm-tool">
   <div class="container llms-explainer" style="max-width:1100px;">
+    <div class="contact-info-card llms-preview-card" style="margin-bottom:22px;">
+      <div class="llms-preview-head"><strong>Automatic check</strong><span id="bm-auto-status" class="llms-status">Two inputs, the rest runs by itself</span></div>
+      <label for="bm-site">Your website</label>
+      <input type="text" id="bm-site" placeholder="yoursite.com" style="width:100%;margin-bottom:10px;">
+      <label for="bm-file">Upload your Search Console links export (CSV), or any list of linking pages</label>
+      <input type="file" id="bm-file" accept=".csv,.tsv,.txt,text/csv,text/plain" style="width:100%;">
+      <p style="font-size:0.9rem;margin:10px 0 0;">In Search Console open Links, click Export external links, choose Latest links and download as CSV. Import and checking start as soon as you pick the file. Next time you open this page, links older than 7 days are rechecked on their own.</p>
+    </div>
+
     <form id="bm-form" onsubmit="return false;" class="contact-form llms-form" aria-label="Add a backlink" style="margin-bottom:22px;">
-      <h2 style="margin-top:0;">Add a backlink</h2>
+      <h2 style="margin-top:0;">Or add a link by hand</h2>
       <div><label for="bm-from">Linking page URL</label><input type="text" id="bm-from" placeholder="https://example.com/article"></div>
       <div><label for="bm-to">Your page it links to</label><input type="text" id="bm-to" placeholder="https://yoursite.com/page"></div>
-      <div><label for="bm-anchor">Anchor text</label><input type="text" id="bm-anchor" placeholder="e.g. link building guide"></div>
+      <div><label for="bm-anchor">Anchor text (optional)</label><input type="text" id="bm-anchor" placeholder="e.g. link building guide"></div>
       <div><label for="bm-type">How you got it</label>
         <select id="bm-type"><option value="placed">Placed by you (profile, listing)</option><option value="earned">Earned (editorial)</option><option value="paid">Paid / sponsored</option></select></div>
       <div><label for="bm-cost">Cost in your currency (0 if free)</label><input type="number" id="bm-cost" min="0" step="any" value="0"></div>
       <div><label for="bm-date">Date acquired</label><input type="date" id="bm-date"></div>
       <div class="llms-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" id="bm-add">Add to log</button>
-        <button type="button" class="btn btn-glass" id="bm-csv">Download CSV</button>
-        <button type="button" class="btn btn-glass" id="bm-clear">Clear log</button>
+        <button type="button" class="btn btn-primary" id="bm-add">Add to list</button>
       </div>
+      <details style="margin-top:14px;">
+        <summary><strong>Add many links at once</strong></summary>
+        <p style="font-size:0.92rem;">One link per line: linking page, your page, anchor. Separate with a comma or a tab. If you leave your page out, the address in the field above is used. A CSV downloaded from this tool can be pasted back too.</p>
+        <textarea id="bm-bulk" rows="5" style="width:100%;" placeholder="https://example.com/article, https://yoursite.com/guide, link building guide"></textarea>
+        <div class="llms-actions" style="margin-top:8px;"><button type="button" class="btn btn-glass" id="bm-import">Import lines</button></div>
+      </details>
     </form>
 
     <div class="contact-info-card llms-preview-card" style="margin-bottom:22px;">
-      <div class="llms-preview-head"><strong>Summary</strong><span id="bm-status" class="llms-status">Empty log</span></div>
-      <pre id="bm-summary" class="llms-output" style="white-space:pre-wrap;max-height:260px;">Add your first backlink to see totals.</pre>
+      <div class="llms-preview-head"><strong>Summary</strong><span id="bm-status" class="llms-status">Empty list</span></div>
+      <div id="bm-summary">
+        <div class="gs-tiles">
+          <button type="button" class="gs-tile" data-f="" style="--c:#4285f4;"><span>Total links</span><strong id="gs-total">0</strong></button>
+          <button type="button" class="gs-tile" data-f="live" style="--c:#00897b;"><span>Live links</span><strong id="gs-live">0</strong></button>
+          <button type="button" class="gs-tile" data-f="lost" style="--c:#d93025;"><span>Lost links</span><strong id="gs-lost">0</strong></button>
+          <button type="button" class="gs-tile" data-f="" style="--c:#5e35b1;"><span>Linking sites</span><strong id="gs-sites">0</strong></button>
+        </div>
+        <p id="gs-detail" class="gs-detail"></p>
+        <div class="gs-grid">
+          <div class="gs-box"><h3>Top linking sites</h3><table id="gs-t-sites"></table></div>
+          <div class="gs-box"><h3>Top linked pages</h3><table id="gs-t-pages"></table></div>
+          <div class="gs-box"><h3>Top linking text</h3><table id="gs-t-text"></table></div>
+        </div>
+      </div>
     </div>
 
-    <div class="contact-info-card llms-preview-card" style="margin-bottom:22px;overflow-x:auto;">
+    <div class="contact-info-card llms-preview-card" style="margin-bottom:22px;">
       <div class="llms-preview-head"><strong>Your backlinks</strong><span class="llms-status">Saved in this browser</span></div>
-      <table id="bm-table" style="width:100%;border-collapse:collapse;font-size:0.9rem;"></table>
+      <div class="llms-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <button type="button" class="btn btn-primary" id="bm-checkall">Check all links</button>
+        <label for="bm-filter" style="align-self:center;margin:0;">Show</label>
+        <select id="bm-filter" style="width:auto;"><option value="">All</option><option value="live">Live</option><option value="lost">Lost</option><option value="error">Could not check</option><option value="none">Not checked</option></select>
+        <button type="button" class="btn btn-glass" id="bm-csv">Download CSV</button>
+        <button type="button" class="btn btn-glass" id="bm-clear">Clear list</button>
+      </div>
+      <p id="bm-progress" style="font-size:0.92rem;margin:0 0 8px;" aria-live="polite">Checking sends only the linking page address to our server. Nothing is stored there.</p>
+      <div style="overflow-x:auto;"><table id="bm-table" style="width:100%;border-collapse:collapse;font-size:0.88rem;"></table></div>
     </div>
 
     <div class="contact-info-card llms-preview-card">
-      <div class="llms-preview-head"><strong>Check that a link is still live</strong><span id="bm-vstatus" class="llms-status">Pick a link</span></div>
-      <p style="font-size:0.92rem;">Open the linking page, press Ctrl+U, copy the page source and paste it here. The tool looks for a link to your page and reads its rel attribute. It never visits any URL.</p>
-      <select id="bm-pick" style="width:100%;margin-bottom:10px;"></select>
-      <textarea id="bm-html" rows="6" placeholder="Paste the linking page's HTML" style="width:100%;"></textarea>
-      <div class="llms-actions" style="margin-top:10px;"><button type="button" class="btn btn-primary" id="bm-verify">Check this link</button></div>
+      <div class="llms-preview-head"><strong>Page would not load? Paste its HTML</strong><span id="bm-vstatus" class="llms-status">Pick a link</span></div>
+      <p style="font-size:0.92rem;">Some sites block automated checks or build their links with JavaScript. Open the linking page, press Ctrl+U, copy the source and paste it here.</p>
+      <select id="bm-pick" aria-label="Link to check" style="width:100%;margin-bottom:10px;"></select>
+      <textarea id="bm-html" rows="5" aria-label="HTML of the linking page" placeholder="Paste the linking page's HTML" style="width:100%;"></textarea>
+      <div class="llms-actions" style="margin-top:10px;"><button type="button" class="btn btn-glass" id="bm-verify">Check pasted HTML</button></div>
       <div id="bm-vresult" style="margin-top:10px;font-size:0.92rem;line-height:1.6;"></div>
     </div>
   </div>
@@ -51,95 +117,136 @@
   <div class="container">
     <div class="section-head centered">
       <span class="eyebrow">How it works</span>
-      <h2>Monitor your backlinks in three steps</h2>
+      <h2>Manage your backlinks in three steps</h2>
     </div>
     <div class="tool-steps">
-      <div class="process-step"><span class="step-num">01</span><h3>Add each link</h3><p>Enter the linking page, your page, the anchor, how you got it (placed, earned or paid), the cost and the date.</p></div>
-      <div class="process-step"><span class="step-num">02</span><h3>Check it is still live</h3><p>Paste the linking page's source. The tool looks for a link to your page and reads its rel attribute. It never visits any URL.</p></div>
-      <div class="process-step"><span class="step-num">03</span><h3>Read the summary</h3><p>See live rate, referring domains and cost per live link, then download the CSV for your records.</p></div>
+      <div class="process-step"><span class="step-num">01</span><h3>Upload your links</h3><p>Enter your website once and pick your Search Console export. Adding by hand works too.</p></div>
+      <div class="process-step"><span class="step-num">02</span><h3>Checking runs by itself</h3><p>Each linking page is downloaded and searched for your link, its rel attribute and a noindex tag.</p></div>
+      <div class="process-step"><span class="step-num">03</span><h3>Fix what changed</h3><p>Filter to lost links, contact the site owner, then download the CSV for your records or your client.</p></div>
     </div>
   </div>
 </section>
+
 <section>
   <div class="container llms-explainer">
 
-    <h2>What the Backlink Monitor Tool Tracks</h2>
-    <ul class="service-points">
-      <li><strong>Each link's source:</strong> placed by you, earned editorially or paid for, so your report never calls a listing an earned link</li>
-      <li><strong>Status:</strong> live, lost or not checked, updated when you paste the linking page's HTML</li>
-      <li><strong>Attribute:</strong> followed, nofollow, sponsored or ugc, read from the link's rel attribute</li>
-      <li><strong>Referring domains:</strong> the number of different sites, because ten links from one site are one source</li>
-      <li><strong>Cost per live link:</strong> total spend divided by links you have confirmed live</li>
-      <li><strong>Destination:</strong> how many links point to your home page and how many to inner pages</li>
-    </ul>
+    <p><strong>In short:</strong> a backlink management tool keeps one list of the links pointing to your site and tells you which are still live, which were removed and which changed to nofollow. To use this one, type your website, upload the links file from Google Search Console and wait while each page is checked.</p>
 
-    <h2>Why Log Links at All</h2>
-    <p>Google's Search Console shows a sample of the sites that link to you, but it does not tell you how a link was acquired, what it cost or whether a particular page still carries it. A log answers those questions. It also helps you follow Google's guidance: its spam policies list buying or selling links for ranking purposes as link spam, and its guidance on qualifying outbound links asks that paid placements carry <code>rel="sponsored"</code>. A record of which links were paid and how they are marked makes it easier to keep to that.</p>
+    <h2>What Is a Backlink Management Tool?</h2>
+    <p>A <strong>backlink management tool</strong> keeps track of the links that point to your website: where each one sits, which of your pages it points to, whether it is still there, and how it is marked. Without that record, links disappear quietly. An article gets rewritten, a page is deleted, or a followed link is switched to nofollow, and nobody notices until a report looks different.</p>
+    <p>Google's Links report in Search Console is a good source of links, but it shows a sample and does not record how you got a link, what it cost or when you last confirmed it. A management list fills that gap.</p>
+    <p>Link counts move, even on a small site. Our own Search Console showed 55 external links for contomatix.com on 1 December 2026 and 47 on 28 December 2026. The total alone does not say which pages dropped a link and which are only missing from the sample. A dated list that you check yourself does.</p>
 
-    <h2>How to Use the Log</h2>
-    <ul>
-      <li><strong>Add every link when you get it.</strong> Use the type that is true: placed, earned or paid.</li>
-      <li><strong>Check it after a few weeks.</strong> Open the linking page, paste its source into the checker and confirm it is live and what the rel says. Pages can change.</li>
-      <li><strong>Review monthly.</strong> Look at live rate, cost per live link and whether links point only at your home page.</li>
-      <li><strong>Download the CSV</strong> to keep a copy or to share with a client.</li>
-    </ul>
-    <p>For link attributes on a whole page, use the <a href="/tools/dofollow-link-checker">dofollow link checker</a> or the <a href="/tools/outbound-link-checker">outbound link checker</a>. For link text, use the <a href="/tools/anchor-text-checker">anchor text checker</a>, and to work out what a campaign costs before you start, use the <a href="/tools/link-building-cost-calculator">link building cost calculator</a>.</p>
+    <h2>How to Get Your Links File From Google Search Console</h2>
+    <ol>
+      <li>Open <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a> and choose your website. You need to have verified it.</li>
+      <li>In the left menu, click <strong>Links</strong>.</li>
+      <li>Click <strong>Export external links</strong> at the top right, then <strong>Latest links</strong>.</li>
+      <li>Download it as <strong>CSV</strong>. If you get a zip file, unzip it first.</li>
+      <li>On this page, type your website and pick that CSV. Checking starts at once.</li>
+    </ol>
+    <p>No Search Console access, for example for a prospect or a new client? Put one linking page address per line in a text file and upload that instead.</p>
 
-    <h2>Related Questions About Backlink Monitoring</h2>
-    <h3>Backlink Monitor: What This Tool Does</h3>
-    <p>This <strong>backlink monitor</strong> is a log you keep. You add links you know about, check each one by pasting the linking page's HTML, and the tool tracks status, source, attribute, referring domains and cost per live link. It is stored in your browser and nothing is uploaded.</p>
-    <h3>Backlinks Monitor Tool: What It Does Not Do</h3>
-    <p>It does not find backlinks for you, and it does not visit pages. It reads only the HTML you paste, so it cannot report on a page you have not pasted. Use it alongside Google's Links report, not as a replacement for a crawler.</p>
-    <h3>Backlink Monitor Tool: Reading the Summary</h3>
-    <p>The summary shows how many links are live, how many referring domains you have (ten links from one site are one source), how many point to your home page and how many to inner pages, and your cost per live link, which is your total spend divided by links confirmed live.</p>
-    <h3>Monitor Backlink Status: Live, Lost or Not Checked</h3>
-    <p>Each link is marked live, lost or not checked. A link counts as live only after you paste the page source and the tool finds it, so a link you have never checked stays not checked instead of being assumed live.</p>
-    <h3>Monitor Backlinks Free: How the Log Is Stored</h3>
-    <p>The tool is free, needs no account and keeps the log in your browser's local storage on this device. Clearing site data removes it, so download the CSV as a backup, or to share with a client.</p>
-    <h3>Monitor Backlinks Tool or Tools: What Else You Need</h3>
-    <p>A log answers where a link came from, what it cost and whether the page still carries it. To find new links, start with the <a href="/blog/check-backlinks-of-website">free ways to check backlinks</a>. To check a page's link attributes, use the <a href="/tools/dofollow-link-checker">dofollow link checker</a>.</p>
-    <h3>Backlink Monitor Software vs a Spreadsheet</h3>
-    <p>A spreadsheet works for a few links. This tool adds the live check, the rel attribute reading and the totals, and exports to CSV, so you can still move to a spreadsheet. For a client report, our <a href="/blog/backlinks-report">backlinks report</a> guide shows what to include.</p>
-    <h2>Backlink Monitor Tool FAQs</h2>
+    <img src="/images/blog/backlink-management-tool.webp" alt="How the backlink management tool works: what you do and what it checks on its own" width="1376" height="790" loading="lazy" style="max-width:100%;height:auto;border-radius:14px;margin:8px 0 18px;">
+
+    <h2>What Features Should a Backlink Management Tool Have?</h2>
+    <p>Compare any tool, free or paid, against these jobs before you pay for it.</p>
+    <div style="overflow-x:auto;">
+      <table class="content-table" style="width:100%;border-collapse:collapse;">
+        <thead><tr style="text-align:left;"><th>Feature</th><th>Why it matters</th><th>In this free tool</th></tr></thead>
+        <tbody>
+          <tr><td>Live and lost link checks</td><td>A link you paid time for may no longer exist</td><td>Yes, rechecked when you open the page</td></tr>
+          <tr><td>Rel attribute reading</td><td>Shows followed, nofollow, sponsored or ugc</td><td>Yes</td></tr>
+          <tr><td>Noindex warning</td><td>A linking page Google is told not to index is worth much less</td><td>Yes</td></tr>
+          <tr><td>Anchor text and referring domains</td><td>Shows repetition and reliance on a few sites</td><td>Yes</td></tr>
+          <tr><td>Source and cost records</td><td>Separates earned links from paid ones</td><td>Yes</td></tr>
+          <tr><td>Export</td><td>Reports and backups</td><td>CSV</td></tr>
+          <tr><td>New link discovery</td><td>Finds links you do not know about</td><td>No, use Search Console or an index tool</td></tr>
+          <tr><td>Automatic alerts</td><td>Tells you about a removal without you checking</td><td>No</td></tr>
+          <tr><td>Outreach pipeline</td><td>Tracks who you contacted and who replied</td><td>In our <a href="/tools/link-building-management-tool">link building management tool</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>What Each Result Means and What to Do</h2>
+    <div style="overflow-x:auto;">
+      <table class="content-table" style="width:100%;border-collapse:collapse;">
+        <thead><tr style="text-align:left;"><th>Result</th><th>What the tool saw</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Live, followed</strong></td><td>Your link is on the page with no nofollow, sponsored or ugc value</td><td>Nothing, unless you paid for it. Paid links should be marked</td></tr>
+          <tr><td><strong>Live, nofollow, sponsored or ugc</strong></td><td>The link is there but marked</td><td>Keep it for visitors. Do not count it as an editorial vote</td></tr>
+          <tr><td><strong>Lost</strong></td><td>The page is gone, or it loads without your link</td><td>Open the page, find out why, then ask for the link back if it was fair</td></tr>
+          <tr><td><strong>Could not check</strong></td><td>The site blocked the request, timed out or loads links with JavaScript</td><td>Paste the page HTML into the box under your list</td></tr>
+          <tr><td><strong>Page is noindex</strong></td><td>The linking page asks search engines not to index it</td><td>Expect little search value from that link</td></tr>
+          <tr><td><strong>Anchor changed</strong></td><td>The link text differs from what you recorded</td><td>Check that it still describes your page</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Backlink Monitoring vs Backlink Management</h2>
+    <p><strong>Backlink monitoring</strong> answers one question: is the link still there, and has it changed? <strong>Backlink management</strong> includes that, and then covers what you do about it: which lost links are worth recovering, which placements were paid and need a <code>rel="sponsored"</code> attribute, which sites send several links, and what to report. If you only have a handful of links, monitoring is enough. Once you run campaigns, you need the management side too.</p>
+
+    <h2>How to Track Lost and New Backlinks</h2>
+    <h3>Lost backlinks</h3>
+    <p>Open this page on a fixed day each month and the recheck starts on its own. This tool marks a link as lost when the linking page returns 404 or 410, or when it loads and your link is not in it. If a link was live before, the note shows the date it was last seen. A page that blocks the check is marked "could not check", not lost, so you do not chase a link that is still there.</p>
+    <h3>New backlinks</h3>
+    <p>To find new links, export the latest links from Search Console and upload the file again. Pages already in your list are skipped. Our guide on <a href="/blog/check-backlinks-of-website">how to check backlinks of a website</a> shows four free ways to collect them.</p>
+    <h3>Alerts for removed links</h3>
+    <p>This tool does not run in the background or send email. A monthly calendar reminder does the job for a small list. If you manage thousands of links and need same-day notice, a paid monitoring service is the better fit.</p>
+
+    <h2>A Simple Monthly Backlink Routine</h2>
+    <ol>
+      <li><strong>Export</strong> the latest links from Search Console and upload the file. Only new pages are added.</li>
+      <li><strong>Let the check run.</strong> Links older than 7 days are checked again when the page opens.</li>
+      <li><strong>Filter to Lost.</strong> Decide which are worth an email. A link from a relevant page that sends visitors comes first.</li>
+      <li><strong>Read the top anchors</strong> in the summary. If one exact phrase dominates and you placed those links, vary the next ones.</li>
+      <li><strong>Download the CSV</strong> and keep it with the date in the file name, so next month you have something to compare with.</li>
+    </ol>
+
+    <h2>How to Recover Broken or Removed Backlinks</h2>
+    <ol>
+      <li><strong>Find the cause.</strong> Was the linking page deleted, was your link edited out, or did your own page move?</li>
+      <li><strong>Fix your side first.</strong> If the link points to a page you removed, add a 301 redirect to the closest matching page.</li>
+      <li><strong>Email the site owner</strong> when the link was edited out. Say which page, which sentence and what the current address is. Keep it short and do not offer payment for a followed link.</li>
+      <li><strong>Check again</strong> after two or three weeks and update the row.</li>
+    </ol>
+    <p>Our <a href="/blog/link-reclamation">link reclamation guide</a> goes through each case, and the <a href="/tools/outreach-email-generator">outreach email generator</a> gives you a first draft.</p>
+
+    <h2>How to Audit Backlink Quality and Find Toxic Links</h2>
+    <p>Look at the linking page rather than only a domain score. Is it about your subject? Is it indexed? Is your link inside a real sentence, or in a list of unrelated links? Does the site sell links openly? To check quality across a list, sort your CSV by domain and review the sites that appear for the first time. You can look up a site's strength with our <a href="/tools/domain-rating-checker">domain rating checker</a> and a page's other outbound links with the <a href="/tools/outbound-link-checker">outbound link checker</a>.</p>
+    <p>Do not disavow links just because a tool calls them toxic. Google says most sites do not need the disavow tool; it is meant for cases where many spammy or bought links have caused, or are likely to cause, a manual action. Read the <a href="/blog/google-disavow-backlinks">Google disavow guide</a> before uploading anything.</p>
+
+    <h2>How to Audit a Competitor's Link Profile</h2>
+    <p>You cannot see a competitor's links in Search Console, so you need a tool with its own link index. Export their linking pages, keep the ones about your subject, and add the good prospects to your outreach pipeline. Our guide to <a href="/blog/how-to-find-competitor-backlinks-2026">finding competitor backlinks</a> explains the filtering.</p>
+
+    <h2>How to Manage a Link Building Outreach Campaign</h2>
+    <p>Keep two lists. The first is the pipeline: prospects, contacted, replied, agreed. The <a href="/tools/link-building-management-tool">link building management tool</a> handles that. The second is this one: links that are live and need watching. When a prospect's link goes live, add it here and check its rel attribute on the same day.</p>
+
+    <h2>Which Backlink Management Tool Suits You?</h2>
+    <h3>Small businesses</h3>
+    <p>If you have under a few hundred links, a free list plus Search Console is usually enough. Spend money once checking by hand takes more than an hour or two a month.</p>
+    <h3>SEO agencies</h3>
+    <p>Agencies need several client domains, reports and often team access. This tool counts links per domain and exports CSV, but it has no shared accounts and no white-label reports. If clients expect branded dashboards, choose a paid platform, or build the report from the CSV using our <a href="/blog/backlinks-report">backlinks report</a> layout.</p>
+    <h3>Large websites and multiple sites</h3>
+    <p>Large sites need scheduled crawling and an index of new links. A browser list is not built for tens of thousands of rows.</p>
+
+    <h2>Integrations and Pricing: What to Expect</h2>
+    <p>Paid platforms commonly connect to Search Console, analytics and third-party link indexes, and charge monthly by the number of links or domains monitored. Before you subscribe, check how often links are rechecked, whether data exports are included, and what happens to your history if you cancel. This tool has no integrations: it takes an uploaded or pasted list and gives back CSV, which any spreadsheet can read.</p>
+
+    <h2>Backlink Management Tool FAQs</h2>
     <div class="faq-list" style="margin-top: 22px;">
+      <% faqs.forEach(function (f) { %>
       <details>
-        <summary>Does the tool find my backlinks automatically?<span class="faq-icon"></span></summary>
-        <p>No. It is a log. You add links you know about, for example from Search Console or your outreach sheet, and check them by pasting the linking page's HTML.</p>
+        <summary><%= f[0] %><span class="faq-icon"></span></summary>
+        <p><%= f[1] %></p>
       </details>
-      <details>
-        <summary>Does it visit the linking pages?<span class="faq-icon"></span></summary>
-        <p>No. It never fetches any URL. It reads only the HTML you paste, so it cannot tell you about a page you have not pasted.</p>
-      </details>
-      <details>
-        <summary>Where is my log stored?<span class="faq-icon"></span></summary>
-        <p>In your browser's local storage on this device. Nothing is uploaded to any server, including ours. Clearing site data removes the log, so download the CSV for a backup.</p>
-      </details>
-      <details>
-        <summary>What is cost per live link?<span class="faq-icon"></span></summary>
-        <p>It is the total you spent divided by the number of links you have confirmed as live. It is more honest than cost per link ordered.</p>
-      </details>
-      <details>
-        <summary>Why record how a link was acquired?<span class="faq-icon"></span></summary>
-        <p>Because placed, earned and paid links carry different value and risk, and Google asks that paid placements be marked sponsored or nofollow. Keeping them apart avoids mislabelling.</p>
-      </details>
-      <details>
-        <summary>Does this tool store or send my data anywhere?<span class="faq-icon"></span></summary>
-        <p>No. Everything runs in your browser with JavaScript and is kept only in your own local storage.</p>
-      </details>
-      <details>
-        <summary>Is there a free backlink monitor?<span class="faq-icon"></span></summary>
-        <p>Yes. This one is free, needs no signup and runs in your browser. It works as a log you keep, not an automatic crawler.</p>
-      </details>
-      <details>
-        <summary>How often should I check my backlinks?<span class="faq-icon"></span></summary>
-        <p>Check a new link after a few weeks to confirm it is live and see what the rel attribute says, then review the log monthly, looking at live rate and cost per live link.</p>
-      </details>
+      <% }) %>
     </div>
 
     <h2>Keep Going: Related Tools and Guides</h2>
     <div class="tool-related">
       <a href="/blog/check-backlinks-of-website"><span>Guide</span><strong>How to check backlinks</strong><em>Four free ways to find the links you have</em></a>
-      <a href="/blog/backlinks-report"><span>Guide</span><strong>Backlinks report</strong><em>What to put in a link report</em></a>
+      <a href="/tools/link-building-management-tool"><span>Tool</span><strong>Link building management</strong><em>Track prospects to live links</em></a>
       <a href="/tools/dofollow-link-checker"><span>Tool</span><strong>Dofollow link checker</strong><em>Read link attributes on a page</em></a>
     </div>
     <div class="cta-band" style="margin-top: 44px;">
@@ -159,12 +266,13 @@
   <%- JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'Free Backlink Monitor Tool',
+    name: 'Free Backlink Management Tool',
+    alternateName: 'Backlink Monitor Tool',
     url: site.baseUrl + '/tools/backlink-monitor-tool',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Any (browser-based)',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    description: 'Log your backlinks, check a link is still live by pasting the linking page HTML, and see live rate, referring domains and cost per live link. Free, no signup.',
+    description: 'Keep your backlinks in one list, check whether each is live, lost or nofollow, and export to CSV. Free, no signup.',
     provider: { '@id': site.baseUrl + '/#organization' }
   }) %>
 </script>
@@ -176,7 +284,7 @@
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: site.baseUrl },
       { '@type': 'ListItem', position: 2, name: 'Free Tools', item: site.baseUrl + '/tools' },
-      { '@type': 'ListItem', position: 3, name: 'Backlink Monitor Tool', item: site.baseUrl + '/tools/backlink-monitor-tool' }
+      { '@type': 'ListItem', position: 3, name: 'Backlink Management Tool', item: site.baseUrl + '/tools/backlink-monitor-tool' }
     ]
   }) %>
 </script>
@@ -185,93 +293,267 @@
   <%- JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: [
-      { '@type': 'Question', name: 'Does the tool find my backlinks automatically?', acceptedAnswer: { '@type': 'Answer', text: 'No. It is a log. You add links you know about and check them by pasting the linking page HTML.' } },
-      { '@type': 'Question', name: 'Does it visit the linking pages?', acceptedAnswer: { '@type': 'Answer', text: 'No. It never fetches any URL. It reads only the HTML you paste.' } },
-      { '@type': 'Question', name: 'Where is my log stored?', acceptedAnswer: { '@type': 'Answer', text: 'In your browser local storage on this device. Nothing is uploaded to any server. Download the CSV for a backup.' } },
-      { '@type': 'Question', name: 'What is cost per live link?', acceptedAnswer: { '@type': 'Answer', text: 'It is the total you spent divided by the number of links you have confirmed as live.' } },
-      { '@type': 'Question', name: 'Why record how a link was acquired?', acceptedAnswer: { '@type': 'Answer', text: 'Placed, earned and paid links carry different value and risk, and Google asks that paid placements be marked sponsored or nofollow.' } },
-      { '@type': 'Question', name: 'Is there a free backlink monitor?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. This one is free, needs no signup and runs in your browser. It works as a log you keep, not an automatic crawler.' } },
-      { '@type': 'Question', name: 'How often should I check my backlinks?', acceptedAnswer: { '@type': 'Answer', text: 'Check a new link after a few weeks to confirm it is live and see what the rel attribute says, then review the log monthly, looking at live rate and cost per live link.' } }
-    ]
+    mainEntity: faqs.map(function (f) { return { '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } }; })
   }) %>
 </script>
 
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var KEY = 'ctx_backlink_log_v1', rows = [];
+  var KEY = 'ctx_backlink_log_v1', rows = [], running = false, stop = false;
+  var GAP_MS = 10500, MAX_RUN = 40, MAX_ROWS = 500;
   function load() { try { rows = JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { rows = []; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {} }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function host(u) { try { return new URL(/^https?:\/\//i.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, '').toLowerCase(); } catch (e) { return ''; } }
-  function isHome(u) { try { var p = new URL(/^https?:\/\//i.test(u) ? u : 'https://' + u); return p.pathname === '/' || p.pathname === ''; } catch (e) { return false; } }
-  function attr(tag, name) { var m = tag.match(new RegExp('\\b' + name + '\\s*=\\s*("([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i')); return m ? (m[2] !== undefined ? m[2] : (m[3] !== undefined ? m[3] : m[4])) : ''; }
+  function parse(u, base) { try { return new URL(base || /^https?:\/\//i.test(u) ? u : 'https://' + u, base); } catch (e) { return null; } }
+  function host(u) { var p = parse(u); return p ? p.hostname.replace(/^www\./, '').toLowerCase() : ''; }
+  function key(p) { return p.hostname.replace(/^www\./, '').toLowerCase() + p.pathname.replace(/\/+$/, '') + p.search; }
+  function isHome(u) { var p = parse(u); return !!p && p.pathname === '/'; }
+  function today() { return new Date().toISOString().slice(0, 10); }
+
+  function box(id, label, list) {
+    var o = {}; list.forEach(function (v) { if (v) o[v] = (o[v] || 0) + 1; });
+    var top = Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).slice(0, 5);
+    $(id).innerHTML = '<tr><th>' + label + '</th><th>Links</th></tr>' + (top.length
+      ? top.map(function (k) { return '<tr><td title="' + esc(k) + '">' + esc(k) + '</td><td>' + o[k] + '</td></tr>'; }).join('')
+      : '<tr><td colspan="2" style="color:#80868b;">No data yet</td></tr>');
+  }
 
   function summary() {
     var n = rows.length;
-    if (!n) { $('bm-summary').textContent = 'Add your first backlink to see totals.'; $('bm-status').textContent = 'Empty log'; return; }
-    var live = rows.filter(function (r) { return r.status === 'live'; }).length;
-    var lost = rows.filter(function (r) { return r.status === 'lost'; }).length;
+    var by = function (f) { return rows.filter(f).length; };
+    var live = by(function (r) { return r.status === 'live'; }), lost = by(function (r) { return r.status === 'lost'; });
     var doms = {}; rows.forEach(function (r) { var h = host(r.from); if (h) doms[h] = 1; });
-    var by = { placed: 0, earned: 0, paid: 0 }; rows.forEach(function (r) { by[r.type] = (by[r.type] || 0) + 1; });
-    var rel = { followed: 0, nofollow: 0, sponsored: 0, ugc: 0, unknown: 0 }; rows.forEach(function (r) { rel[r.rel || 'unknown'] = (rel[r.rel || 'unknown'] || 0) + 1; });
     var cost = rows.reduce(function (a, r) { return a + (parseFloat(r.cost) || 0); }, 0);
-    var home = rows.filter(function (r) { return isHome(r.to); }).length;
-    var L = [];
-    L.push('Links logged: ' + n + '   Live: ' + live + '   Lost: ' + lost + '   Not checked: ' + (n - live - lost));
-    L.push('Live rate (of checked): ' + (live + lost ? Math.round(live / (live + lost) * 100) + '%' : 'n/a'));
-    L.push('Referring domains: ' + Object.keys(doms).length);
-    L.push('Placed: ' + by.placed + '   Earned: ' + by.earned + '   Paid: ' + by.paid);
-    L.push('Followed: ' + rel.followed + '   Nofollow: ' + rel.nofollow + '   Sponsored: ' + rel.sponsored + '   Ugc: ' + rel.ugc + '   Unknown: ' + rel.unknown);
-    L.push('Pointing to a home page: ' + home + ' of ' + n);
-    L.push('Total cost: ' + cost.toFixed(2) + '   Cost per live link: ' + (live ? (cost / live).toFixed(2) : 'n/a (no link confirmed live)'));
-    $('bm-summary').textContent = L.join('\n');
-    $('bm-status').textContent = n + ' link' + (n > 1 ? 's' : '') + ' logged';
+    $('gs-total').textContent = n; $('gs-live').textContent = live; $('gs-lost').textContent = lost;
+    $('gs-sites').textContent = Object.keys(doms).length;
+    $('gs-detail').textContent = n ? 'Followed ' + by(function (r) { return r.rel === 'followed'; }) +
+      ' · Nofollow ' + by(function (r) { return r.rel === 'nofollow'; }) +
+      ' · Sponsored ' + by(function (r) { return r.rel === 'sponsored'; }) +
+      ' · Ugc ' + by(function (r) { return r.rel === 'ugc'; }) +
+      ' · Could not check ' + by(function (r) { return r.status === 'error'; }) +
+      ' · Not checked ' + by(function (r) { return !r.status; }) +
+      (cost ? ' · Cost ' + cost.toFixed(2) + ', per live link ' + (live ? (cost / live).toFixed(2) : 'n/a') : '')
+      : 'Upload your links file or add a link to fill this report.';
+    box('gs-t-sites', 'Site', rows.map(function (r) { return host(r.from); }));
+    box('gs-t-pages', 'Target page', rows.map(function (r) { var p = parse(r.to); return p ? p.hostname.replace(/^www\./, '') + p.pathname : ''; }));
+    box('gs-t-text', 'Link text', rows.map(function (r) { return (r.anchor || '').toLowerCase(); }));
+    $('bm-status').textContent = n ? n + ' link' + (n > 1 ? 's' : '') + ' listed' : 'Empty list';
+    press();
   }
 
+  // The tiles filter the table below, like the metric cards in Search Console.
+  function press() {
+    var f = $('bm-filter').value;
+    Array.prototype.forEach.call(document.querySelectorAll('.gs-tile'), function (t) {
+      var own = t.getAttribute('data-f');
+      t.setAttribute('aria-pressed', String(!f || own === f));
+    });
+  }
+
+  var LABEL = { live: 'Live', lost: 'Lost', error: 'Could not check' };
   function table() {
-    var h = '<tr style="text-align:left;border-bottom:1px solid #ddd;"><th>Linking page</th><th>Anchor</th><th>Type</th><th>Rel</th><th>Cost</th><th>Status</th><th>Checked</th><th></th></tr>';
+    var f = $('bm-filter').value, picked = $('bm-pick').value;
+    var h = '<tr style="text-align:left;border-bottom:1px solid #ddd;"><th>Linking page</th><th>Your page</th><th>Anchor</th><th>Rel</th><th>Status</th><th>Checked</th><th>Note</th><th></th></tr>';
+    var cell = function (s) { return '<td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 8px 4px 0;" title="' + esc(s) + '">' + esc(s) + '</td>'; };
     rows.forEach(function (r, i) {
-      h += '<tr style="border-bottom:1px solid #eee;"><td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + esc(r.from) + '">' + esc(r.from) + '</td><td>' + esc(r.anchor || '') + '</td><td>' + esc(r.type) + '</td><td>' + esc(r.rel || '?') + '</td><td>' + esc(r.cost || 0) + '</td><td>' + esc(r.status || 'not checked') + '</td><td>' + esc(r.checked || '') + '</td><td><button type="button" data-del="' + i + '" class="btn btn-glass" style="padding:2px 8px;">x</button></td></tr>';
+      if (f && (r.status || 'none') !== f) return;
+      h += '<tr style="border-bottom:1px solid #eee;">' + cell(r.from) + cell(r.to) + cell(r.anchor || '') + cell(r.rel || '?') + cell(LABEL[r.status] || 'Not checked') + cell(r.checked || '') + cell(r.note || '') +
+        '<td style="white-space:nowrap;"><button type="button" data-check="' + i + '" class="btn btn-glass" style="padding:2px 8px;">Check</button> <button type="button" data-del="' + i + '" class="btn btn-glass" style="padding:2px 8px;" aria-label="Remove link">x</button></td></tr>';
     });
     $('bm-table').innerHTML = rows.length ? h : '<tr><td>No links yet.</td></tr>';
-    var opts = rows.map(function (r, i) { return '<option value="' + i + '">' + esc(r.from) + '</option>'; }).join('');
-    $('bm-pick').innerHTML = opts || '<option value="">Add a link first</option>';
+    $('bm-pick').innerHTML = rows.map(function (r, i) { return '<option value="' + i + '">' + esc(r.from) + '</option>'; }).join('') || '<option value="">Add a link first</option>';
+    if (picked && rows[picked]) $('bm-pick').value = picked;
+  }
+  function redraw() { table(); summary(); }
+
+  // Looks for the link to the row's page in the HTML: the exact address first, then any link to the same domain.
+  function analyse(row, html, pageUrl, xRobots, truncated) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var want = parse(row.to), links = doc.querySelectorAll('a[href]'), exact = null, same = null;
+    for (var i = 0; i < links.length; i++) {
+      var u = parse(links[i].getAttribute('href'), pageUrl);
+      if (!u || !want) continue;
+      if (key(u) === key(want)) { exact = links[i]; break; }
+      if (!same && host(u.href) === host(want.href)) same = links[i];
+    }
+    var a = exact || same;
+    if (a && row.any) { row.to = parse(a.getAttribute('href'), pageUrl).href; row.any = false; exact = a; }
+    var robots = String(xRobots || '');
+    var metas = doc.querySelectorAll('meta[name="robots" i], meta[name="googlebot" i]');
+    for (var m = 0; m < metas.length; m++) robots += ' ' + (metas[m].getAttribute('content') || '');
+    var notes = [], prevRel = row.rel, prevStatus = row.status, prevDate = row.checked;
+    if (a) {
+      var rel = (a.getAttribute('rel') || '').toLowerCase();
+      row.rel = /sponsored/.test(rel) ? 'sponsored' : /\bugc\b/.test(rel) ? 'ugc' : /nofollow/.test(rel) || /nofollow/i.test(robots) ? 'nofollow' : 'followed';
+      row.status = 'live';
+      var text = (a.textContent || '').replace(/\(opens in a new (tab|window)\)/i, '').replace(/\s+/g, ' ').trim();
+      if (!row.anchor) row.anchor = text;
+      else if (text && text.toLowerCase() !== row.anchor.toLowerCase()) notes.push('anchor is now "' + text + '"');
+      if (!exact) notes.push('links to another page on your domain');
+      if (prevRel && prevRel !== row.rel) notes.push('rel changed from ' + prevRel);
+      if (row.type === 'paid' && row.rel === 'followed') notes.push('paid link without sponsored or nofollow');
+    } else if (truncated || !links.length) {
+      row.status = 'error'; notes.push(truncated ? 'page too large to read fully' : 'no links readable, paste the HTML');
+    } else {
+      row.status = 'lost';
+      notes.push(prevStatus === 'live' || row.lastLive ? 'was live on ' + (row.lastLive || prevDate) : 'link not found on page');
+    }
+    if (/noindex/i.test(robots)) notes.push('page is noindex');
+    if (row.status === 'live') row.lastLive = today();
+    row.note = notes.join('; '); row.checked = today();
   }
 
-  function redraw() { table(); summary(); }
+  // Returns false when the server's rate limit was hit, so a run can stop.
+  function checkRow(row) {
+    var fail = function (msg) { row.status = 'error'; row.note = msg; row.checked = today(); };
+    return fetch('/api/fetch-page', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: row.from }) })
+      .then(function (res) {
+        return res.json().then(function (d) {
+          if (res.status === 429) return false;
+          if (!d.ok) fail(d.error || 'page could not be reached');
+          else if (d.status === 404 || d.status === 410) { row.status = 'lost'; row.note = 'linking page returns ' + d.status; row.checked = today(); }
+          else if (d.status >= 400 || !d.html) fail('page answered ' + d.status);
+          else analyse(row, d.html, d.url, d.xRobots, d.truncated);
+          return true;
+        });
+      })
+      .catch(function () { fail('check failed, try again'); return true; });
+  }
+
+  function done(msg) { running = false; stop = false; $('bm-checkall').textContent = 'Check all links'; $('bm-progress').textContent = msg; save(); redraw(); }
+
+  function run(queue) {
+    if (running) return;
+    var total = Math.min(queue.length, MAX_RUN), i = 0;
+    if (!total) return;
+    running = true; stop = false; $('bm-checkall').textContent = 'Stop';
+    (function next() {
+      if (stop) return done('Stopped after ' + i + ' of ' + total + '.');
+      var row = queue[i];
+      $('bm-progress').textContent = 'Checking ' + (i + 1) + ' of ' + total + '. Keep this tab open.';
+      checkRow(row).then(function (ok) {
+        if (!ok) return done('Check limit reached. Wait a few minutes and run it again.');
+        i++; save(); redraw();
+        if (i >= total) return done('Checked ' + total + ' link' + (total > 1 ? 's' : '') + '.' + (queue.length > total ? ' Run again later for the rest.' : ''));
+        setTimeout(next, GAP_MS);
+      });
+    })();
+  }
+
+  function newRow(from, to, anchor) {
+    return { from: from, to: to, anchor: anchor || '', type: $('bm-type').value, cost: parseFloat($('bm-cost').value) || 0, date: $('bm-date').value, rel: '', status: '', checked: '', note: '' };
+  }
+  function cells(line) {
+    var sep = line.indexOf('\t') > -1 ? '\t' : ',', out = [], cur = '', q = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line[i];
+      if (q) { if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+      else if (c === '"' && !cur.trim()) q = true;
+      else if (c === sep) { out.push(cur.trim()); cur = ''; }
+      else cur += c;
+    }
+    out.push(cur.trim());
+    return out;
+  }
 
   $('bm-add').addEventListener('click', function () {
     var from = $('bm-from').value.trim(), to = $('bm-to').value.trim();
-    if (!from || !to) { $('bm-status').textContent = 'Enter both URLs'; return; }
-    rows.push({ from: from, to: to, anchor: $('bm-anchor').value.trim(), type: $('bm-type').value, cost: parseFloat($('bm-cost').value) || 0, date: $('bm-date').value, rel: '', status: '', checked: '' });
+    if (!host(from) || !host(to)) { $('bm-status').textContent = 'Enter both URLs'; return; }
+    rows.push(newRow(from, to, $('bm-anchor').value.trim()));
     save(); $('bm-from').value = ''; $('bm-anchor').value = ''; redraw();
+    run([rows[rows.length - 1]]);
   });
-  $('bm-table').addEventListener('click', function (e) { var d = e.target.getAttribute && e.target.getAttribute('data-del'); if (d !== null && d !== undefined) { rows.splice(+d, 1); save(); redraw(); } });
-  $('bm-clear').addEventListener('click', function () { if (rows.length && confirm('Remove all links from the log?')) { rows = []; save(); redraw(); } });
+
+  $('bm-import').addEventListener('click', function () {
+    var fallback = $('bm-to').value.trim(), added = 0, skipped = 0, full = false;
+    $('bm-bulk').value.split(/\r?\n/).forEach(function (line) {
+      if (!line.trim()) return;
+      var c = cells(line);
+      if (c[0] === 'linking_page') return;
+      var from = c[0], to = c[1] || fallback;
+      if (rows.length >= MAX_ROWS) { full = true; return; }
+      var dup = rows.some(function (r) { return r.from === from && r.to === to; });
+      if (!/\./.test(host(from)) || !/\./.test(host(to)) || dup) { skipped++; return; }
+      var r = newRow(from, to, c[2]);
+      if (c.length >= 9) { r.type = c[3] || r.type; r.cost = parseFloat(c[4]) || 0; r.date = c[5]; r.rel = c[6]; r.status = c[7]; r.checked = c[8]; r.note = c[9] || ''; }
+      rows.push(r); added++;
+    });
+    save(); redraw();
+    $('bm-status').textContent = 'Added ' + added + (skipped ? ', skipped ' + skipped + ' (duplicate or missing address)' : '') + (full ? ', list is full at ' + MAX_ROWS : '');
+    var fresh = rows.filter(function (r) { return !r.checked; });
+    if (fresh.length) checkAll(fresh);
+  });
+
+  function checkAll(only) {
+    // Oldest checks first, so repeated runs work through a long list.
+    run((only || rows).slice().sort(function (a, b) { return String(a.checked || '').localeCompare(String(b.checked || '')); }));
+  }
+  var SITE_KEY = 'ctx_backlink_site';
+  $('bm-file').addEventListener('change', function () {
+    var file = this.files[0], input = this, site = host($('bm-site').value.trim());
+    if (!file) return;
+    var say = function (m) { $('bm-auto-status').textContent = m; input.value = ''; };
+    if (!/\./.test(site)) return say('Enter your website first, then pick the file.');
+    if (running) return say('A check is running. Try again when it ends.');
+    if (file.size > 2 * 1024 * 1024) return say('File is larger than 2 MB.');
+    try { localStorage.setItem(SITE_KEY, site); } catch (e) {}
+    var reader = new FileReader();
+    reader.onload = function () {
+      var seen = {}, added = 0;
+      rows.forEach(function (r) { seen[r.from] = 1; });
+      String(reader.result).split(/\r?\n/).forEach(function (line) {
+        var url = cells(line).filter(function (c) { return /^https?:\/\//i.test(c) && host(c) !== site; })[0];
+        if (!url || seen[url] || rows.length >= MAX_ROWS) return;
+        seen[url] = 1;
+        var r = newRow(url, 'https://' + site + '/', '');
+        r.any = true; r.type = ''; r.cost = 0; r.date = '';
+        rows.push(r); added++;
+      });
+      save(); redraw();
+      say(added ? 'Added ' + added + ' linking pages, checking now.' : 'No new linking page addresses found in that file.');
+      if (added) checkAll(rows.filter(function (r) { return !r.checked; }));
+    };
+    reader.readAsText(file);
+  });
+
+  $('bm-table').addEventListener('click', function (e) {
+    if (running) return;
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.hasAttribute('data-del')) { rows.splice(+t.getAttribute('data-del'), 1); save(); redraw(); }
+    else if (t.hasAttribute('data-check')) run([rows[+t.getAttribute('data-check')]]);
+  });
+  $('bm-checkall').addEventListener('click', function () {
+    if (running) { stop = true; $('bm-progress').textContent = 'Stopping...'; return; }
+    if (!rows.length) { $('bm-progress').textContent = 'Add a link first.'; return; }
+    checkAll();
+  });
+  $('bm-filter').addEventListener('change', function () { table(); press(); });
+  Array.prototype.forEach.call(document.querySelectorAll('.gs-tile'), function (t) {
+    t.addEventListener('click', function () { $('bm-filter').value = t.getAttribute('data-f'); table(); press(); });
+  });
+  $('bm-clear').addEventListener('click', function () { if (!running && rows.length && confirm('Remove all links from the list?')) { rows = []; save(); redraw(); } });
   $('bm-csv').addEventListener('click', function () {
     if (!rows.length) return;
-    var q = function (s) { return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; };
-    var out = ['linking_page,target_page,anchor,type,cost,date,rel,status,checked'].concat(rows.map(function (r) { return [r.from, r.to, r.anchor, r.type, r.cost, r.date, r.rel, r.status, r.checked].map(q).join(','); })).join('\n');
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'text/csv' })); a.download = 'backlink-log.csv'; a.click();
+    // A leading = + - @ would run as a formula in a spreadsheet.
+    var q = function (s) { s = String(s == null ? '' : s); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    var out = ['linking_page,target_page,anchor,type,cost,date,rel,status,checked,note'].concat(rows.map(function (r) { return [r.from, r.to, r.anchor, r.type, r.cost, r.date, r.rel, r.status, r.checked, r.note].map(q).join(','); })).join('\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'text/csv' })); a.download = 'backlinks.csv'; a.click();
   });
   $('bm-verify').addEventListener('click', function () {
     var i = parseInt($('bm-pick').value, 10), html = $('bm-html').value;
-    if (isNaN(i) || !rows[i]) { $('bm-vresult').textContent = 'Add and pick a link first.'; return; }
+    if (running || isNaN(i) || !rows[i]) { $('bm-vresult').textContent = 'Add and pick a link first.'; return; }
     if (!/<a\b/i.test(html)) { $('bm-vresult').textContent = 'Paste the linking page HTML (Ctrl+U on the page).'; return; }
-    var target = host(rows[i].to), re = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi, m, found = null;
-    while ((m = re.exec(html))) { var hr = attr(m[1], 'href'); if (hr && /^https?:\/\//i.test(hr) && host(hr) === target) { found = { tag: m[1], text: m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() }; break; } }
-    var today = new Date().toISOString().slice(0, 10);
-    if (!found) { rows[i].status = 'lost'; rows[i].checked = today; $('bm-vresult').innerHTML = '<strong>No link to ' + esc(target) + ' found</strong> in the pasted HTML. Marked as lost. If the page loads links with JavaScript, copy the rendered HTML instead.'; $('bm-vstatus').textContent = 'Not found'; }
-    else {
-      var rel = attr(found.tag, 'rel').toLowerCase(); var st = /sponsored/.test(rel) ? 'sponsored' : /ugc/.test(rel) ? 'ugc' : /nofollow/.test(rel) ? 'nofollow' : 'followed';
-      rows[i].status = 'live'; rows[i].rel = st; rows[i].checked = today; if (!rows[i].anchor) rows[i].anchor = found.text;
-      var note = (rows[i].type === 'paid' && st === 'followed') ? ' <strong>This link is marked paid in your log but has no sponsored or nofollow attribute.</strong> Google asks for sponsored on paid placements.' : '';
-      $('bm-vresult').innerHTML = 'Link found. Anchor: "' + esc(found.text || '(empty)') + '". Attribute: <strong>' + st + '</strong>.' + note; $('bm-vstatus').textContent = 'Live';
-    }
+    var r = rows[i];
+    analyse(r, html, parse(r.from) ? parse(r.from).href : undefined, '', false);
+    $('bm-vstatus').textContent = LABEL[r.status];
+    $('bm-vresult').textContent = LABEL[r.status] + (r.status === 'live' ? ', ' + r.rel : '') + (r.note ? ': ' + r.note : '') + '.';
     save(); redraw();
   });
-  load(); $('bm-date').value = new Date().toISOString().slice(0, 10); redraw();
+  load(); $('bm-date').value = today(); redraw();
+  try { $('bm-site').value = localStorage.getItem(SITE_KEY) || ''; } catch (e) {}
+  var weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+  var due = rows.filter(function (r) { return !r.checked || r.checked <= weekAgo; });
+  if (due.length) checkAll(due);
 })();
 </script>
